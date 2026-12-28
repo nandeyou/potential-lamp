@@ -1,0 +1,21 @@
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcresult/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/NovelKit/.build/
+Packages/NovelKit/.swiftpm/
+
+# WorkBuddy 本地会话/记忆数据（不进仓库）
+.workbuddy/
+
+# 本地产物
+*.ipa
+*.dSYM.zip
+*.xcarchive
