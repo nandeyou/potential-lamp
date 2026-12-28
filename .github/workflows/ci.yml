@@ -12,12 +12,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # 第一道门槛：纯逻辑包 NovelKit 的全部单元测试（macOS runner）。
-  package-tests:
-    name: NovelKit · swift test (macOS)
+  # 单 job 顺序执行：先跑 NovelKit 单元测试，再生成 .xcodeproj 并为 iOS 模拟器编译 App。
+  # 合并原因（2026-12-28）：macOS runner 容量紧张，拆成两个 job 时其中一个曾排队 15 分钟未分到 runner 被 GitHub 取消
+  # （run #1 的 arm64 队列、run #5 的 package-tests 队列）；单 job 只需排队一次，也避免两个 macOS 任务互相争抢。
+  verify:
+    name: NovelKit tests + NovelReader iOS Simulator build (macOS)
     # 2026-12-28 首次运行用 macos-15（arm64）排队 15 分钟未分到 runner 被取消，改用 intel 标签
     runs-on: macos-15-intel
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +30,7 @@ jobs:
           xcodebuild -version
           xcrun swift --version
 
+      # ---------- 1) NovelKit 单元测试 ----------
       - name: Cache SwiftPM build
         uses: actions/cache@v4
         with:
@@ -41,32 +44,11 @@ jobs:
         working-directory: Packages/NovelKit
         run: swift package resolve
 
-      - name: Run unit tests
+      - name: Run unit tests (swift test)
         working-directory: Packages/NovelKit
         run: swift test
 
-      - name: Upload resolved manifest (for lock-in)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Package.resolved
-          path: Packages/NovelKit/Package.resolved
-          if-no-files-found: ignore
-
-  # 第二道门槛：用 XcodeGen 生成 .xcodeproj，并为 iOS 模拟器编译 App target（不签名）。
-  ios-build:
-    name: NovelReader · iOS Simulator build
-    runs-on: macos-15-intel
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Toolchain info
-        run: |
-          xcodebuild -version
-          xcrun simctl list runtimes | tail -5
-
+      # ---------- 2) App target：XcodeGen 生成工程 + iOS 模拟器编译（不签名） ----------
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -103,13 +85,14 @@ jobs:
           grep -E "warning: " build/xcodebuild.log | sort -u | head -20 || true
           tail -3 build/xcodebuild.log
 
-      - name: Upload build log and generated project
+      - name: Upload logs and generated project
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-build-${{ github.run_number }}
+          name: ci-artifacts-${{ github.run_number }}
           path: |
             build/xcodebuild.log
             NovelReader.xcodeproj/project.pbxproj
+            Packages/NovelKit/Package.resolved
           if-no-files-found: ignore
           retention-days: 14
