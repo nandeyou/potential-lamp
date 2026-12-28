@@ -96,3 +96,46 @@ jobs:
             Packages/NovelKit/Package.resolved
           if-no-files-found: ignore
           retention-days: 14
+
+      # ---------- 3) 未签名真机包（.ipa）：供 Windows 侧载工具用免费 Apple ID 签名后安装 ----------
+      - name: Build unsigned device app (Release, iphoneos, code signing disabled)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project NovelReader.xcodeproj \
+            -scheme NovelReader \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedDataDevice \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build > build/xcodebuild-device.log 2>&1 \
+            || { echo "==== DEVICE BUILD FAILED: errors ===="; grep -nE "error:|BUILD FAILED|fatal error" build/xcodebuild-device.log | head -40; echo "---- tail ----"; tail -30 build/xcodebuild-device.log; exit 1; }
+          echo "==== DEVICE BUILD SUCCEEDED ===="
+          APP_PATH=$(find build/DerivedDataDevice/Build/Products/Release-iphoneos -maxdepth 1 -name "NovelReader.app" | head -1)
+          echo "app: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../NovelReader-unsigned.ipa Payload)
+          ls -la build/NovelReader-unsigned.ipa
+          unzip -l build/NovelReader-unsigned.ipa | head -25
+          echo "---- Info.plist 关键项 ----"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" -c "Print :CFBundleShortVersionString" -c "Print :UIBackgroundModes" "$APP_PATH/Info.plist" || true
+          echo "---- 架构与隐私清单 ----"
+          lipo -info "$APP_PATH/NovelReader" || true
+          ls -la "$APP_PATH/PrivacyInfo.xcprivacy" || true
+
+      - name: Upload unsigned IPA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ipa
+          path: |
+            build/NovelReader-unsigned.ipa
+            build/xcodebuild-device.log
+          if-no-files-found: warn
+          retention-days: 30
