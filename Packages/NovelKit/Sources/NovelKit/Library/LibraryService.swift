@@ -264,7 +264,7 @@ public struct LibraryService: Sendable {
         var fellBack = false
         var fallbackChapterID: String?
 
-        func fixLocator(chapterID: String, chapterIndex: Int, paragraphIndex: Int, utf16Offset: Int) throws -> (ResolvedLocation, Bool) {
+        func fixLocator(chapterID: String, chapterIndex: Int, paragraphIndex: Int, utf16Offset: Int) throws -> (ProgressRepository.ResolvedLocation, Bool) {
             let locator = ReadingLocator(
                 chapterID: chapterID,
                 chapterIndex: chapterIndex,
