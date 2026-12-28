@@ -42,8 +42,9 @@
 1. `cd Packages/NovelKit && swift package resolve && swift test`（全部单元测试，依赖版本由 `Package.resolved` 锁定）
 2. `brew install xcodegen && xcodegen generate`（由 `project.yml` 生成 `NovelReader.xcodeproj`）
 3. `xcodebuild -project NovelReader.xcodeproj -scheme NovelReader -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build`
+4. `xcodebuild ... -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/DerivedDataDevice CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build`，把 `Release-iphoneos/NovelReader.app` 放进 `Payload/` 并 `zip` 成 `build/NovelReader-unsigned.ipa`
 
-产物：`build/xcodebuild.log`、生成的 `project.pbxproj`、`Package.resolved` 作为 artifact 上传（保留 14 天）。
+产物：`ci-artifacts-<run>`（`build/xcodebuild.log`、生成的 `project.pbxproj`、`Package.resolved`，保留 14 天）与 `unsigned-ipa`（`NovelReader-unsigned.ipa` + `xcodebuild-device.log`，保留 30 天）。未签名 `.ipa` 用 Windows 侧载工具（Sideloadly / AltStore）以免费 Apple ID 重签后即可安装，步骤见 `docs/M5-侧载与重签指南.md`。
 
 > 为什么合并成单个 job：macOS runner 容量紧张，拆成两个 job 时曾出现其中一个排队 15 分钟未分到 runner 被取消；单 job 只排一次队。
 > 为什么是 `macos-15-intel`：首次用 `macos-15`（arm64）排队 15 分钟未分到 runner 被取消。
@@ -69,7 +70,7 @@ xcodebuild -project NovelReader.xcodeproj -scheme NovelReader -configuration Deb
   - `NOVELREADER_DEVELOPMENT_TEAM`：Apple ID 对应的 Team ID（免费个人 Team 也有，10 位）
   - `NOVELREADER_BUNDLE_ID`：真机安装用的唯一 Bundle ID
 - 免费个人 Team 的签名 7 天过期：到期后同 Bundle ID 重新签名覆盖安装可保留本地数据；**删除 App 会清空本地数据**（先导出书源）。
-- 不用 Mac 的 Windows 侧载（AltStore / Sideloadly 等）与到期重签步骤，以及未签名 `.ipa` 的产出方式，在 M5 的交付文档中给出。
+- 不用 Mac 的 Windows 侧载（Sideloadly / AltStore 等）与到期重签步骤、以及未签名 `.ipa` 的下载方式，见 `docs/M5-侧载与重签指南.md`（CI 已产出 `unsigned-ipa` artifact，支持 Windows 侧载）。
 
 ## 书源与合规
 
@@ -88,11 +89,12 @@ xcodebuild -project NovelReader.xcodeproj -scheme NovelReader -configuration Deb
 | M1 批次 5 | App target 骨架、XcodeGen 工程、CI 增加 iOS 模拟器构建 | ✅ | run #4（tests + BUILD SUCCEEDED） |
 | M1 批次 6 | 书源管理 UI（列表/启停/删除/导入预览/粘贴与文件导入/导出/编辑器） | ✅ | run #5（iOS BUILD SUCCEEDED） |
 | M1 批次 7 | README、验收记录、CI 单 job 合并 | ✅ | run #6（78 tests + iOS BUILD SUCCEEDED） |
-| M2 | 书源引擎（HTTPClient / RequestScheduler / CSS·Regex·JSONPath 提取器 / 内容清洗 / 编码 / URL 模板）、搜索、详情与目录、测试报告、搜索 / 详情 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M2-验收记录.md`（run #7–#16） |
-| M3 | 书架 / 目录刷新、阅读器（垂直滚动、排版、主题、位置恢复）、缓存服务与 LRU、章节内容服务（缓存优先 / single-flight / 预取）、历史与缓存管理 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M3-验收记录.md`（run #11–#16） |
-| M4 | 系统 TTS 听书：分段 / 队列 / 定位映射 / 语速映射与估算（NovelKit SpeechCore，50 个单测）；TTSController 状态机、音色、后台音频、锁屏 / 控制中心 / 远程命令、中断与路由、定时、迷你与全屏播放器、阅读器跟随高亮 | ✅ 代码 + 单测；真机项待验 | 见 `docs/M4-验收记录.md`（run #14–#16；#14/#15 排队取消，#16 为首次实际执行） |
-| M5 | 加固与真机交付：CI 产出未签名 `.ipa`（`unsigned-ipa` artifact）、隐私清单 `PrivacyInfo.xcprivacy`、压测单测 `StressTests`（50 源批量校验 / 2000 章目录 / 100 轮缓存清理淘汰 / 50 次快速切章）、Windows 侧载与 7 天重签指南、真机验收脚本 | ✅ 代码 + 单测 + 文档；真机项待验 | 见 `docs/M5-验收记录.md` 与 `docs/M5-侧载与重签指南.md`（run #16 起验证） |
-| M5 | 加固、可选扩展（XPath / 分页）与真机交付（压测、隐私审计、无障碍、未签名 `.ipa` / Windows 侧载与重签步骤、v1.0） | ⏳ | — |
+| M2 | 书源引擎（HTTPClient / RequestScheduler / CSS·Regex·JSONPath 提取器 / 内容清洗 / 编码 / URL 模板）、搜索、详情与目录、测试报告、搜索 / 详情 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M2-验收记录.md`（run #7–#19） |
+| M3 | 书架 / 目录刷新、阅读器（垂直滚动、排版、主题、位置恢复）、缓存服务与 LRU、章节内容服务（缓存优先 / single-flight / 预取）、历史与缓存管理 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M3-验收记录.md`（run #11–#19） |
+| M4 | 系统 TTS 听书：分段 / 队列 / 定位映射 / 语速映射与估算（NovelKit SpeechCore，50 个单测）；TTSController 状态机、音色、后台音频、锁屏 / 控制中心 / 远程命令、中断与路由、定时、迷你与全屏播放器、阅读器跟随高亮 | ✅ 代码 + 单测；真机项待验 | 见 `docs/M4-验收记录.md`（run #14–#19；#14/#15 排队取消，#16 起实际执行，#19 全绿） |
+| M5 | 加固与真机交付：CI 产出未签名 `.ipa`（`unsigned-ipa` artifact）、隐私清单 `PrivacyInfo.xcprivacy`、压测单测 `StressTests`（50 源批量校验 / 2000 章目录 / 100 轮缓存清理淘汰 / 50 次快速切章）、Windows 侧载与 7 天重签指南、真机验收脚本 | ✅ 自动项全部完成；可选扩展（XPath / 分页）未做；真机项待验 | 见 `docs/M5-验收记录.md` 与 `docs/M5-侧载与重签指南.md`（run #19 全绿） |
+
+**最近一次全绿（run #19，提交 `2e552860ea`）**：`swift test` **265 个测试 0 失败**（M1 78 + M2 86 + M3 27 + M4 SpeechCore 50 + M5 压测 4）；iOS 模拟器 `BUILD SUCCEEDED`；Release `iphoneos` 未签名构建 `DEVICE BUILD SUCCEEDED`，`NovelReader-unsigned.ipa` 5,066,659 字节（arm64，`com.nandeyou.novelreader` 0.1.0，含 `UIBackgroundModes = [audio]` 与 `PrivacyInfo.xcprivacy`）。真机安装与验收按 `docs/M5-侧载与重签指南.md` 和 `docs/M5-验收记录.md` 逐项勾选。
 
 CI 运行记录：<https://github.com/nandeyou/potential-lamp/actions>
 
