@@ -3,8 +3,9 @@ import UIKit
 import UniformTypeIdentifiers
 import NovelKit
 
-/// 书源管理页：列表（启停 / 编辑 / 导出 / 删除）、新建、粘贴或从文件导入、导出全部。
-/// M1 阶段只做本地管理，不发起任何网络请求（测试按钮在 M2 接入）。
+/// 书源管理页：列表（启停 / 编辑 / 测试 / 导出 / 删除）、新建、粘贴或从文件导入、导出全部。
+/// M2 起每行可触发“测试”：用示例关键词走 搜索 → 详情 → 目录 → 第一章正文（最多 4 次请求），弹出四阶段报告；
+/// 测试只更新书源的测试字段，不写书架 / 章节 / 缓存，不改启用状态。
 struct SourceListView: View {
 
     @EnvironmentObject private var environment: AppEnvironment
@@ -64,6 +65,9 @@ struct SourceListView: View {
             }
             .sheet(item: $model.exportSheet) { sheet in
                 SourceExportSheetView(sheet: sheet)
+            }
+            .sheet(item: $model.testReport) { sheet in
+                SourceTestReportView(sheet: sheet)
             }
             .fileImporter(
                 isPresented: $model.isFileImporterPresented,
@@ -175,8 +179,18 @@ struct SourceListView: View {
                 ForEach(model.rows) { row in
                     SourceRowView(
                         row: row,
+                        isTesting: model.testingSourceID == row.id,
                         onToggle: { model.setEnabled(id: row.id, enabled: $0) },
                         onEdit: { model.beginEdit(row.source) },
+                        onTest: {
+                            Task {
+                                await model.runTest(
+                                    for: row.source,
+                                    tester: environment.sourceTester,
+                                    repository: environment.bookSources
+                                )
+                            }
+                        },
                         onExport: { model.exportSingle(row.source) },
                         onDelete: { model.requestDelete(row.source) }
                     )
@@ -184,7 +198,7 @@ struct SourceListView: View {
             } header: {
                 Text(model.summaryText)
             } footer: {
-                Text("M1 只做本地管理（校验 / 导入 / 导出 / 编辑），不会访问网络；联网测试书源在 M2 接入。点一行可编辑规则，左滑可导出或删除。")
+                Text("点一行可编辑规则；长按或左滑可测试 / 导出 / 删除。测试会按书源规则请求 搜索 → 详情 → 目录 → 第一章正文（最多 4 次请求），只更新书源的测试字段，不写书架、章节或缓存；遇到登录 / 验证码 / 付费页面只提示原因，不做绕过。")
             }
         }
         .listStyle(.insetGrouped)
@@ -196,8 +210,10 @@ struct SourceListView: View {
 private struct SourceRowView: View {
 
     let row: SourceRowModel
+    let isTesting: Bool
     let onToggle: (Bool) -> Void
     let onEdit: () -> Void
+    let onTest: () -> Void
     let onExport: () -> Void
     let onDelete: () -> Void
 
@@ -235,6 +251,11 @@ private struct SourceRowView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("编辑书源 \(row.name)")
 
+            if isTesting {
+                ProgressView()
+                    .accessibilityLabel("正在测试 \(row.name)")
+            }
+
             Toggle(
                 "启用 \(row.name)",
                 isOn: Binding(
@@ -251,6 +272,12 @@ private struct SourceRowView: View {
             } label: {
                 Label("编辑", systemImage: "pencil")
             }
+            Button {
+                onTest()
+            } label: {
+                Label("测试", systemImage: "bolt.horizontal.circle")
+            }
+            .disabled(isTesting)
             Button {
                 onExport()
             } label: {
@@ -274,6 +301,13 @@ private struct SourceRowView: View {
                 Label("导出", systemImage: "square.and.arrow.up")
             }
             .tint(.blue)
+            Button {
+                onTest()
+            } label: {
+                Label("测试", systemImage: "bolt.horizontal.circle")
+            }
+            .tint(.orange)
+            .disabled(isTesting)
         }
     }
 

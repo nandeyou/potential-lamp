@@ -46,6 +46,13 @@ struct ExportSheetModel: Identifiable {
     let text: String
 }
 
+/// 书源测试报告 sheet 的内容。
+struct TestReportSheetModel: Identifiable {
+    let id = UUID()
+    let sourceName: String
+    let report: SourceTestReport
+}
+
 /// 书源管理页的视图模型：所有数据库操作都经由 `BookSourceRepository`，这里只维护界面状态。
 /// M1 数据量很小（SQLite 本地同步读写为毫秒级），操作在调用处同步完成；重活（网络/解析）在 M2 之后放后台。
 final class SourcesViewModel: ObservableObject {
@@ -59,6 +66,10 @@ final class SourcesViewModel: ObservableObject {
     @Published var editorTarget: EditorTarget?
     @Published var exportSheet: ExportSheetModel?
     @Published var pendingDelete: BookSource?
+    /// 正在测试的书源 id（nil 表示当前没有测试在跑）。
+    @Published private(set) var testingSourceID: String?
+    /// 测试完成后的报告 sheet。
+    @Published var testReport: TestReportSheetModel?
 
     private var repository: BookSourceRepository?
 
@@ -151,6 +162,38 @@ final class SourcesViewModel: ObservableObject {
         editorTarget = nil
         reload()
         notice = "已保存书源「\(saved.name)」。"
+    }
+
+    // MARK: - 测试（M2）
+
+    /// 运行书源测试（四阶段：搜索 → 详情 → 目录 → 第一章正文），把结果写回书源的测试字段后弹出报告。
+    ///
+    /// 只更新 `last_tested_at` / `last_test_ok` / `last_error`，不写 Book / Chapter / Cache，不改 `enabled`。
+    /// 网络与解析在引擎内部脱离主线程执行；本方法在主 actor 上更新界面状态。
+    @MainActor
+    func runTest(for source: BookSource, tester: SourceTester?, repository: BookSourceRepository?) async {
+        guard let tester, let repository else {
+            notice = "书源引擎或本地数据不可用，无法测试。"
+            return
+        }
+        guard testingSourceID == nil else {
+            notice = "正在测试另一个书源，请稍候。"
+            return
+        }
+        testingSourceID = source.id
+        let report = try? await tester.testAndRecord(
+            source: source,
+            in: repository,
+            keyword: SourceTester.defaultKeyword,
+            now: Date().timeIntervalSince1970
+        )
+        testingSourceID = nil
+        reload()
+        if let report {
+            testReport = TestReportSheetModel(sourceName: source.name, report: report)
+        } else {
+            notice = "写入测试结果失败，请重试。"
+        }
     }
 
     // MARK: - 导入
