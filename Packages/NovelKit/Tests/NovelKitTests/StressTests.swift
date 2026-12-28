@@ -41,13 +41,16 @@ final class StressTests: XCTestCase {
     // MARK: - 1. 50 源批量包校验
 
     func testBatchValidationOfFiftySourcesCompletesWithinTwoSeconds() throws {
-        let database = try makeDatabase()
+        // 空库（不预置书源）：导入后库里应恰好是这一批 50 条
+        let database = try AppDatabase.inMemory()
         let repository = BookSourceRepository(writer: database.writer)
+        XCTAssertTrue(try repository.allIDs().isEmpty)
         let text = try makeFiftySourceBatchText()
 
         let started = ProcessInfo.processInfo.systemUptime
         let preview = try repository.previewImport(jsonText: text)
         let elapsed = ProcessInfo.processInfo.systemUptime - started
+        print("[Stress] 50 源批量包校验耗时：\(elapsed)s")
 
         XCTAssertTrue(preview.isBatch)
         XCTAssertTrue(preview.isValid, "50 源批量包不应有校验错误：\(preview.issues.prefix(3))")

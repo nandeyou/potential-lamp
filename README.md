@@ -88,9 +88,10 @@ xcodebuild -project NovelReader.xcodeproj -scheme NovelReader -configuration Deb
 | M1 批次 5 | App target 骨架、XcodeGen 工程、CI 增加 iOS 模拟器构建 | ✅ | run #4（tests + BUILD SUCCEEDED） |
 | M1 批次 6 | 书源管理 UI（列表/启停/删除/导入预览/粘贴与文件导入/导出/编辑器） | ✅ | run #5（iOS BUILD SUCCEEDED） |
 | M1 批次 7 | README、验收记录、CI 单 job 合并 | ✅ | run #6（78 tests + iOS BUILD SUCCEEDED） |
-| M2 | 书源引擎（HTTPClient / RequestScheduler / CSS·Regex·JSONPath 提取器 / 内容清洗 / 编码 / URL 模板）、搜索、详情与目录、测试报告、搜索 / 详情 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M2-验收记录.md`（run #7–#13） |
-| M3 | 书架 / 目录刷新、阅读器（垂直滚动、排版、主题、位置恢复）、缓存服务与 LRU、章节内容服务（缓存优先 / single-flight / 预取）、历史与缓存管理 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M3-验收记录.md`（run #11–#13） |
-| M4 | 系统 TTS 听书：分段 / 队列 / 定位映射 / 语速映射与估算（NovelKit SpeechCore，50 个单测）；TTSController 状态机、音色、后台音频、锁屏 / 控制中心 / 远程命令、中断与路由、定时、迷你与全屏播放器、阅读器跟随高亮 | ✅ 代码 + 单测；真机项待验 | 见 `docs/M4-验收记录.md`（run #13–#14） |
+| M2 | 书源引擎（HTTPClient / RequestScheduler / CSS·Regex·JSONPath 提取器 / 内容清洗 / 编码 / URL 模板）、搜索、详情与目录、测试报告、搜索 / 详情 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M2-验收记录.md`（run #7–#16） |
+| M3 | 书架 / 目录刷新、阅读器（垂直滚动、排版、主题、位置恢复）、缓存服务与 LRU、章节内容服务（缓存优先 / single-flight / 预取）、历史与缓存管理 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M3-验收记录.md`（run #11–#16） |
+| M4 | 系统 TTS 听书：分段 / 队列 / 定位映射 / 语速映射与估算（NovelKit SpeechCore，50 个单测）；TTSController 状态机、音色、后台音频、锁屏 / 控制中心 / 远程命令、中断与路由、定时、迷你与全屏播放器、阅读器跟随高亮 | ✅ 代码 + 单测；真机项待验 | 见 `docs/M4-验收记录.md`（run #14–#16；#14/#15 排队取消，#16 为首次实际执行） |
+| M5 | 加固与真机交付：CI 产出未签名 `.ipa`（`unsigned-ipa` artifact）、隐私清单 `PrivacyInfo.xcprivacy`、压测单测 `StressTests`（50 源批量校验 / 2000 章目录 / 100 轮缓存清理淘汰 / 50 次快速切章）、Windows 侧载与 7 天重签指南、真机验收脚本 | ✅ 代码 + 单测 + 文档；真机项待验 | 见 `docs/M5-验收记录.md` 与 `docs/M5-侧载与重签指南.md`（run #16 起验证） |
 | M5 | 加固、可选扩展（XPath / 分页）与真机交付（压测、隐私审计、无障碍、未签名 `.ipa` / Windows 侧载与重签步骤、v1.0） | ⏳ | — |
 
 CI 运行记录：<https://github.com/nandeyou/potential-lamp/actions>
