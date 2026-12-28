@@ -596,7 +596,7 @@ public enum SourceValidator {
     }
 
     /// 校验 URL 模板：显式协议（`scheme://` 开头）必须是 https（或策略允许的 http）；
-    /// `{{变量}}` 必须全部在白名单内，且不得残留不完整的 `{{` / `}}`。
+    /// `{{变量}}` 必须全部在白名单内，替换掉合法占位符后不得残留任何 `{` / `}`（字面花括号须写成 %7B / %7D）。
     private static func validateTemplate(
         _ text: String,
         allowedVariables: Set<String>,
@@ -631,8 +631,8 @@ public enum SourceValidator {
             cursor = match.range.location + match.range.length
         }
         residual += nsText.substring(with: NSRange(location: cursor, length: nsText.length - cursor))
-        if residual.contains("{{") || residual.contains("}}") {
-            throw AppError.validation(pointer: pointer, message: "URL 模板变量语法不完整或无法识别（应为 {{变量名}}）")
+        if residual.contains("{") || residual.contains("}") {
+            throw AppError.validation(pointer: pointer, message: "URL 模板变量语法不完整或无法识别（应为 {{变量名}}；字面花括号请写成 %7B / %7D）")
         }
     }
 

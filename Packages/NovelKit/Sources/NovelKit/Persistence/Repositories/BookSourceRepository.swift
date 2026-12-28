@@ -101,7 +101,8 @@ public struct BookSourceRepository: Sendable {
     }
 
     /// 在一个事务内批量新增/更新（批量导入用）：任一项校验失败或写入失败，整批回滚、不产生任何变更。
-    /// `sources` 为空时直接返回空数组。同一批内出现重复 `id` 时，按出现顺序后者覆盖前者。
+    /// `sources` 为空时直接返回空数组。同一批内出现重复 `id` 时，按出现顺序逐条写入（后者覆盖前者，
+    /// 且保留首次写入时的 `created_at`）；返回值按 `id` 首次出现的顺序去重，每个 id 只给出最终落库的那一行。
     @discardableResult
     public func upsertAll(_ sources: [BookSource]) throws -> [BookSource] {
         guard !sources.isEmpty else { return [] }
@@ -109,12 +110,16 @@ public struct BookSourceRepository: Sendable {
             let checked = try sources.map { try BookSourceColumnCheck.validated($0) }
             let writer = self.writer
             return try writer.write { db -> [BookSource] in
-                var results: [BookSource] = []
-                results.reserveCapacity(checked.count)
+                var order: [String] = []
+                var latest: [String: BookSource] = [:]
                 for source in checked {
-                    results.append(try Self.writeUpsert(source, in: db))
+                    let stored = try Self.writeUpsert(source, in: db)
+                    if latest[source.id] == nil {
+                        order.append(source.id)
+                    }
+                    latest[source.id] = stored
                 }
-                return results
+                return order.compactMap { latest[$0] }
             }
         } catch {
             throw AppError.wrapping(operation: "BookSourceRepository.upsertAll", error)

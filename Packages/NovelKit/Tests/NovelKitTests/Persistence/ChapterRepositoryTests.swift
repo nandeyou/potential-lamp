@@ -34,7 +34,7 @@ final class ChapterRepositoryTests: XCTestCase {
         let second = try chapters.fetch(id: "b1-c1")
         XCTAssertEqual(second?.title, "第2章 测试")
         XCTAssertEqual(second?.url, "https://books.example.com/chapter/b1/1")
-        XCTAssertEqual(second?.cacheState, .none)
+        XCTAssertEqual(second?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(second?.cachedChars, 0)
         XCTAssertNil(second?.cachedAt)
         XCTAssertNil(second?.lastAttemptAt)
@@ -65,7 +65,7 @@ final class ChapterRepositoryTests: XCTestCase {
 
         // 其它章节不受影响
         let untouched = try chapters.fetch(id: "b1-c0")
-        XCTAssertEqual(untouched?.cacheState, .none)
+        XCTAssertEqual(untouched?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(untouched?.cachedChars, 0)
         XCTAssertNil(untouched?.cachedAt)
         XCTAssertNil(untouched?.lastAttemptAt)
@@ -76,7 +76,7 @@ final class ChapterRepositoryTests: XCTestCase {
             assertValidationError(error, pointer: "charCount")
         }
         let stillNone = try chapters.fetch(id: "b1-c0")
-        XCTAssertEqual(stillNone?.cacheState, .none)
+        XCTAssertEqual(stillNone?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(stillNone?.cachedChars, 0)
         XCTAssertNil(stillNone?.cachedAt)
     }
@@ -119,7 +119,7 @@ final class ChapterRepositoryTests: XCTestCase {
         try chapters.markCached(chapterID: "b1-c0", charCount: 500, at: 100)
         try chapters.markCacheCleared(chapterID: "b1-c0")
         let cleared = try chapters.fetch(id: "b1-c0")
-        XCTAssertEqual(cleared?.cacheState, .none)
+        XCTAssertEqual(cleared?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(cleared?.cachedChars, 0)
         XCTAssertNil(cleared?.cachedAt)
         XCTAssertEqual(cleared?.lastAttemptAt, 100, "清除缓存保留 last_attempt_at")
@@ -129,7 +129,7 @@ final class ChapterRepositoryTests: XCTestCase {
         try chapters.markFailed(chapterID: "b1-c1", error: "解析失败", at: 150)
         try chapters.markCacheCleared(chapterID: "b1-c1")
         let clearedFailed = try chapters.fetch(id: "b1-c1")
-        XCTAssertEqual(clearedFailed?.cacheState, .none)
+        XCTAssertEqual(clearedFailed?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(clearedFailed?.cachedChars, 0)
         XCTAssertNil(clearedFailed?.cachedAt)
         XCTAssertEqual(clearedFailed?.lastAttemptAt, 150)
@@ -138,7 +138,7 @@ final class ChapterRepositoryTests: XCTestCase {
         // 从未缓存过的章节清除缓存：无害，字段保持不变
         try chapters.markCacheCleared(chapterID: "b1-c2")
         let untouched = try chapters.fetch(id: "b1-c2")
-        XCTAssertEqual(untouched?.cacheState, .none)
+        XCTAssertEqual(untouched?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(untouched?.cachedChars, 0)
         XCTAssertNil(untouched?.cachedAt)
         XCTAssertNil(untouched?.lastAttemptAt)

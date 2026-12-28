@@ -50,7 +50,7 @@ final class CacheRepositoryTests: XCTestCase {
 
         // 其它章节与统计
         let untouched = try env.chapters.fetch(id: "b1-c1")
-        XCTAssertEqual(untouched?.cacheState, .none)
+        XCTAssertEqual(untouched?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(untouched?.cachedChars, 0)
         XCTAssertNil(untouched?.cachedAt)
         XCTAssertNil(try cache.fetch(chapterID: "b1-c1"))
@@ -131,7 +131,7 @@ final class CacheRepositoryTests: XCTestCase {
         XCTAssertEqual(try cache.totalBytes(), 0)
         XCTAssertNil(try cache.fetch(chapterID: "b1-c0"))
         let untouched = try chapters.fetch(id: "b1-c0")
-        XCTAssertEqual(untouched?.cacheState, .none)
+        XCTAssertEqual(untouched?.cacheState, ChapterCacheState.none)
         XCTAssertEqual(untouched?.cachedChars, 0)
         XCTAssertNil(untouched?.cachedAt)
         XCTAssertNil(untouched?.lastAttemptAt)
