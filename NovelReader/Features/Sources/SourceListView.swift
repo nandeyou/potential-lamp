@@ -133,7 +133,7 @@ struct SourceListView: View {
             VStack(spacing: 12) {
                 ErrorStateView(
                     title: "还没有书源",
-                    message: "书源是解析规则，App 不内置也不提供下载。你可以新建、粘贴 JSON 或从文件导入；格式见 docs/schema/book-source.example.json。",
+                    message: "书源是解析规则，App 不内置也不提供下载。你可以新建、粘贴 JSON 或从文件导入（也支持「阅读 / Legado」书源备份，自动适配可支持的子集并列出跳过原因）；格式见 docs/schema/book-source.example.json。",
                     systemImage: "square.stack.3d.up",
                     retryTitle: "粘贴 JSON 导入",
                     onRetry: { model.beginPasteImport() }

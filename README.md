@@ -75,6 +75,7 @@ xcodebuild -project NovelReader.xcodeproj -scheme NovelReader -configuration Deb
 ## 书源与合规
 
 - **不内置任何书源**，也不提供书源下载；书源由用户自行导入（新建 / 粘贴 JSON / 从文件导入 / 编辑器），仅用于解析**有权访问的公开内容**。
+- **阅读（Legado）书源备份适配（M6 增量）**：粘贴或文件导入时自动识别单个 Legado 书源、书源数组或 `{"sources":[…]}` 包装，把能用 v1 子集表达的书源转换为 v1 书源后走原有校验 / 预览 / 冲突 / 导入流程；依赖 JavaScript、XPath、POST、登录态（Cookie / Authorization）、验证码等能力的书源会被跳过并在预览页列出原因。只做本地格式转换，不联网、不扩大引擎能力，详见 `docs/M6-Legado导入适配.md`。
 - **不绕过**付费墙、DRM、登录、验证码或任何反爬机制；遇到访问受限只提示原因。
 - 听书只使用**系统语音**（不联网 TTS）；不集成第三方分析 / 广告 SDK。
 - 书源校验：L1 结构（对齐 Schema，未知字段直接拒绝）+ L2 语义（引擎/选项匹配、flags 去重、正则须可编译、请求头黑名单、URL 模板变量白名单、默认严格 HTTPS）。所有错误带 RFC 6901 JSON Pointer。
@@ -93,6 +94,7 @@ xcodebuild -project NovelReader.xcodeproj -scheme NovelReader -configuration Deb
 | M3 | 书架 / 目录刷新、阅读器（垂直滚动、排版、主题、位置恢复）、缓存服务与 LRU、章节内容服务（缓存优先 / single-flight / 预取）、历史与缓存管理 UI | ✅ 代码 + 单测；真机项待验 | 见 `docs/M3-验收记录.md`（run #11–#19） |
 | M4 | 系统 TTS 听书：分段 / 队列 / 定位映射 / 语速映射与估算（NovelKit SpeechCore，50 个单测）；TTSController 状态机、音色、后台音频、锁屏 / 控制中心 / 远程命令、中断与路由、定时、迷你与全屏播放器、阅读器跟随高亮 | ✅ 代码 + 单测；真机项待验 | 见 `docs/M4-验收记录.md`（run #14–#19；#14/#15 排队取消，#16 起实际执行，#19 全绿） |
 | M5 | 加固与真机交付：CI 产出未签名 `.ipa`（`unsigned-ipa` artifact）、隐私清单 `PrivacyInfo.xcprivacy`、压测单测 `StressTests`（50 源批量校验 / 2000 章目录 / 100 轮缓存清理淘汰 / 50 次快速切章）、Windows 侧载与 7 天重签指南、真机验收脚本 | ✅ 自动项全部完成；可选扩展（XPath / 分页）未做；真机项待验 | 见 `docs/M5-验收记录.md` 与 `docs/M5-侧载与重签指南.md`（run #19 全绿） |
+| M6 增量 | 阅读（Legado）书源备份导入适配：`LegadoSourceAdapter` + 预览页跳过列表；`LegadoSourceAdapterTests` 9 个用例 | ✅ 代码 + 单测；真机项待验 | 见 `docs/M6-Legado导入适配.md` |
 
 **最近一次全绿（run #19，提交 `2e552860ea`）**：`swift test` **265 个测试 0 失败**（M1 78 + M2 86 + M3 27 + M4 SpeechCore 50 + M5 压测 4）；iOS 模拟器 `BUILD SUCCEEDED`；Release `iphoneos` 未签名构建 `DEVICE BUILD SUCCEEDED`，`NovelReader-unsigned.ipa` 5,066,659 字节（arm64，`com.nandeyou.novelreader` 0.1.0，含 `UIBackgroundModes = [audio]` 与 `PrivacyInfo.xcprivacy`）。真机安装与验收按 `docs/M5-侧载与重签指南.md` 和 `docs/M5-验收记录.md` 逐项勾选。
 
@@ -100,7 +102,7 @@ CI 运行记录：<https://github.com/nandeyou/potential-lamp/actions>
 
 ## 已知限制（v1）
 
-- 书源为自研 v1 子集，**不兼容** Legado 等第三方规则格式；严格拒绝未知字段。
+- 书源为自研 v1 子集，严格拒绝未知字段；**不接受 Legado 原生格式直接入库**，只能经 M6 的 `LegadoSourceAdapter` 适配为 v1 子集后导入，依赖 JS / XPath / POST / 登录态的 Legado 书源会被跳过。
 - 默认只允许 HTTPS 书源（`http://` 在 L2 校验即被拒绝）；确需自有 HTTP 域名时要按设计方案 7.1 为单个域名加 ATS 例外并开启构建开关。
 - v1 仅垂直滚动阅读；XPath 为可选引擎（M2 起标记为 `unsupportedEngine`，不启用时不影响其它功能）。
 - 锁屏 / 播放器里的进度与时长是**估算值**（系统 TTS 不提供真实时长与精确 seek）；暂停后继续可能重复当前句；锁屏进度条不可拖动。

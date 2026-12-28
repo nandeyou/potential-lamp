@@ -31,7 +31,7 @@ struct ImportFlowSheet: View {
 
     private var pasteStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("支持单个书源对象，或批量包 {\"format\":\"novelreader.sources\",\"version\":1,\"sources\":[…]}。先校验并预览，确认后才会写入本地数据库。")
+            Text("支持单个书源对象、批量包 {\"format\":\"novelreader.sources\",\"version\":1,\"sources\":[…]}，或「阅读（Legado）」书源备份 JSON（自动适配可支持的子集，跳过的条目会列出原因）。先校验并预览，确认后才会写入本地数据库。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -69,13 +69,43 @@ struct ImportFlowSheet: View {
     @ViewBuilder
     private func previewStep(_ preview: SourceImportPreview) -> some View {
         List {
+            if preview.adaptedFromLegado {
+                Section {
+                    Text("已识别为「阅读（Legado）」书源备份：可适配 \(preview.sources.count) 个，跳过 \(preview.skipped.count) 个。")
+                        .font(.subheadline)
+                    Text("只适配 NovelReader v1 子集（GET + CSS / Regex / JSONPath，无 JavaScript、POST、登录态）；需要这些能力的书源会被跳过，不会写入。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } header: {
+                    Text("Legado 备份适配")
+                }
+            }
+
+            if !preview.skipped.isEmpty {
+                Section {
+                    ForEach(Array(preview.skipped.prefix(80).enumerated()), id: \.offset) { pair in
+                        skippedRow(pair.element)
+                    }
+                    if preview.skipped.count > 80 {
+                        Text("另有 \(preview.skipped.count - 80) 个跳过条目未在此显示。")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("已跳过：共 \(preview.skipped.count) 个")
+                } footer: {
+                    Text("跳过原因：规则使用了 v1 不支持的能力（JavaScript、XPath、POST、登录态、组合选择器等）或缺少必填规则；被跳过的条目不会写入数据库。")
+                }
+            }
+
             if !preview.isValid {
                 Section {
                     ForEach(Array(preview.issues.enumerated()), id: \.offset) { pair in
                         issueRow(pair.element)
                     }
                 } header: {
-                    Text("校验未通过：共 \(preview.issues.count) 处")
+                    Text(preview.adaptedFromLegado ? "无法导入" : "校验未通过：共 \(preview.issues.count) 处")
                 } footer: {
                     Text(preview.isBatch
                          ? "批量包中任一项失败则整批不写入；请修正后重新导入。"
@@ -92,7 +122,9 @@ struct ImportFlowSheet: View {
                         )
                     }
                 } header: {
-                    Text(preview.isBatch ? "将导入 \(preview.sources.count) 个书源（批量包）" : "将导入 1 个书源")
+                    Text(preview.adaptedFromLegado
+                         ? "已适配 \(preview.sources.count) 个书源"
+                         : (preview.isBatch ? "将导入 \(preview.sources.count) 个书源（批量包）" : "将导入 1 个书源"))
                 }
             }
 
@@ -134,9 +166,24 @@ struct ImportFlowSheet: View {
                     }
                 }
             } footer: {
-                Text("导入只写本地数据库，不会发起任何网络请求。")
+                Text(preview.adaptedFromLegado
+                     ? "导入只写本地数据库，不会发起任何网络请求；被跳过的条目不会写入。"
+                     : "导入只写本地数据库，不会发起任何网络请求。")
             }
         }
+    }
+
+    private func skippedRow(_ skip: SourceImportSkip) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(skip.name.map { "第 \(skip.index + 1) 项 · \($0)" } ?? "第 \(skip.index + 1) 项")
+                .font(.subheadline.weight(.medium))
+                .lineLimit(1)
+            Text(skip.reason)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 2)
     }
 
     private func issueRow(_ issue: SourceImportIssue) -> some View {

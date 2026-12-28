@@ -22,6 +22,30 @@ public struct SourceImportIssue: Equatable, Sendable {
     }
 }
 
+/// 导入内容的来源格式。
+public enum SourceImportOrigin: String, Equatable, Sendable {
+    /// 本应用 v1 单源或批量包。
+    case novelReader
+    /// 「阅读（Legado）」书源备份，经 `LegadoSourceAdapter` 适配为 v1 子集后导入。
+    case legado
+}
+
+/// Legado 适配时被跳过的条目（不阻塞其余可转换条目的导入）。
+public struct SourceImportSkip: Equatable, Sendable {
+    /// 在原始输入中的下标（从 0 开始；单个 Legado 对象为 0）。
+    public let index: Int
+    /// 原书源名称（能读到且非空时）。
+    public let name: String?
+    /// 跳过原因（面向用户的中文说明）。
+    public let reason: String
+
+    public init(index: Int, name: String?, reason: String) {
+        self.index = index
+        self.name = name
+        self.reason = reason
+    }
+}
+
 /// 导入预览（只读结果，不产生任何数据库变更）。
 ///
 /// - `sources`：通过 L1 + L2 校验并完成规范化的条目（按输入顺序）。若同一批内有失败项，
@@ -29,15 +53,42 @@ public struct SourceImportIssue: Equatable, Sendable {
 /// - `issues`：全部失败项（顶层结构错误 + 每个校验失败的条目各一条 + 批内重复 id）；
 /// - `conflictingIDs`：与库中已有书源同 id 的条目（升序去重）。冲突不是校验错误：
 ///   `isValid` 仍为 true，由界面提示“替换 / 取消”；
-/// - `duplicateIDs`：同一批内重复出现的 id（升序去重）。批内重复无法自动决定保留哪一条，作为校验错误处理。
+/// - `duplicateIDs`：同一批内重复出现的 id（升序去重）。批内重复无法自动决定保留哪一条，作为校验错误处理；
+/// - `origin == .legado` 时由 `LegadoSourceAdapter` 产出：`sources` 是成功适配并通过 v1 校验的条目，
+///   `skipped` 是逐条跳过的原因（非阻塞），仅当没有任何可导入条目时 `issues` 才非空。
 public struct SourceImportPreview: Equatable, Sendable {
 
-    /// 输入是否为批量包（含 `format` 或 `sources` 顶层键）。
+    /// 输入是否为批量包（含 `format` 或 `sources` 顶层键，或 Legado 书源数组）。
     public let isBatch: Bool
     public let sources: [NormalizedSource]
     public let issues: [SourceImportIssue]
     public let conflictingIDs: [String]
     public let duplicateIDs: [String]
+    /// 输入来源：v1 书源 / 批量包（`.novelReader`）或 Legado 备份适配（`.legado`）。
+    public let origin: SourceImportOrigin
+    /// Legado 适配时被跳过的条目（非阻塞；v1 输入恒为空）。
+    public let skipped: [SourceImportSkip]
+
+    public init(
+        isBatch: Bool,
+        sources: [NormalizedSource],
+        issues: [SourceImportIssue],
+        conflictingIDs: [String],
+        duplicateIDs: [String],
+        origin: SourceImportOrigin = .novelReader,
+        skipped: [SourceImportSkip] = []
+    ) {
+        self.isBatch = isBatch
+        self.sources = sources
+        self.issues = issues
+        self.conflictingIDs = conflictingIDs
+        self.duplicateIDs = duplicateIDs
+        self.origin = origin
+        self.skipped = skipped
+    }
+
+    /// 是否来自 Legado 备份适配。
+    public var adaptedFromLegado: Bool { origin == .legado }
 
     /// 是否整批可导入（没有校验失败项；存在冲突时还需要用户确认替换）。
     public var isValid: Bool { issues.isEmpty }
@@ -120,6 +171,10 @@ public enum SourceArchive {
                 pointer: "",
                 message: "JSON 语法错误：无法解析为合法 JSON"
             ))
+        }
+        // 阅读（Legado）书源备份：数组、单个 Legado 对象或 {"sources":[…]} 包装 → 先适配为 v1 子集
+        if LegadoSourceAdapter.isLegadoInput(value) {
+            return LegadoSourceAdapter.inspect(value: value, existingIDs: existingIDs, policy: policy)
         }
         guard let object = value.objectValue else {
             return failure(isBatch: false, issue: SourceImportIssue(
