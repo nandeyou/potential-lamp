@@ -1,0 +1,11 @@
+{
+  "code": 0,
+  "data": {
+    "total": 3,
+    "items": [
+      {"id": 1001, "title": "星海拾遗", "author": "林间客", "url": "/book/1001", "latestChapter": "第十二章 归途", "finished": false},
+      {"id": 1002, "title": "雾中灯塔", "author": "沈青", "url": "/book/1002", "latestChapter": "第三章 潮声", "finished": true},
+      {"id": 1003, "title": "无链接条目", "author": "某人", "latestChapter": "第一章"}
+    ]
+  }
+}

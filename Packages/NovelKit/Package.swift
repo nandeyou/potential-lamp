@@ -2,7 +2,7 @@
 import PackageDescription
 
 // NovelKit —— 领域模型 / 本地持久化 / 书源引擎（纯逻辑，不依赖 SwiftUI、AVFoundation）。
-// 依赖版本由 Package.resolved 锁定；SwiftSoup 在 M2 批次（书源引擎）引入。
+// 依赖版本由 Package.resolved 锁定：GRDB（SQLite）、SwiftSoup（CSS 选择器 / HTML 解析，M2 起使用）。
 let package = Package(
     name: "NovelKit",
     platforms: [
@@ -14,12 +14,14 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
+        .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.6.0"),
     ],
     targets: [
         .target(
             name: "NovelKit",
             dependencies: [
                 .product(name: "GRDB", package: "GRDB.swift"),
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
             ],
             path: "Sources/NovelKit"
         ),
