@@ -94,8 +94,9 @@ final class AudioSessionCoordinator {
     }
 
     /// `.playback` + `.spokenAudio`；保留蓝牙 A2DP 与 HFP（部分蓝牙耳机 / 车机需要 HFP）。
+    /// 注：iOS 18 SDK 及更早版本里 HFP 选项名为 `.allowBluetooth`（新 SDK 才更名，部署目标 iOS 16 用旧名兼容）。
     func configureCategory() throws {
-        try session.setCategory(.playback, mode: .spokenAudio, options: [.allowBluetoothA2DP, .allowBluetoothHFP])
+        try session.setCategory(.playback, mode: .spokenAudio, options: [.allowBluetoothA2DP, .allowBluetooth])
     }
 
     /// 配置分类并激活会话（开始 / 恢复播放前调用）。

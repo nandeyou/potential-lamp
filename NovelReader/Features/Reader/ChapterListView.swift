@@ -27,7 +27,7 @@ struct ChapterListView: View {
         NavigationStack {
             List {
                 Section {
-                    ForEach(model.chapters) { chapter in
+                    ForEach(model.chapters, id: \.id) { chapter in
                         Button {
                             jump(to: chapter)
                         } label: {

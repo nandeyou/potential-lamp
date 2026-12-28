@@ -77,7 +77,7 @@ final class BookshelfViewModel: ObservableObject {
     func confirmDelete(environment: AppEnvironment) {
         guard let target = pendingDelete else { return }
         pendingDelete = nil
-        environment.coverStore.remove(fileName: target.book.coverPath)
+        environment.coverStore.remove(fileName: target.coverPath)
         guard let books = environment.books else { return }
         do {
             let removed = try books.delete(id: target.id)
