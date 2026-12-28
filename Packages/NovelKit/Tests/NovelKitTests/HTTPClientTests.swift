@@ -315,7 +315,7 @@ final class HTTPClientTests: XCTestCase {
         let declaredURL = URL(string: "https://books.example.com/declared")!
         StubURLProtocol.registry.stub(
             url: declaredURL.absoluteString,
-            Stub(statusCode: 200, headers: ["Content-Type": "text/html", "Content-Length": "500"], body: Data("small".utf8))
+            StubURLProtocol.Stub(statusCode: 200, headers: ["Content-Type": "text/html", "Content-Length": "500"], body: Data("small".utf8))
         )
         await expectNetworkFailure({
             try await limited.fetch(url: declaredURL, headers: [:], request: self.request(retries: 1))
@@ -335,7 +335,7 @@ final class HTTPClientTests: XCTestCase {
     func testRedirectIsFollowedAndFinalURLIsReported() async throws {
         let from = URL(string: "https://books.example.com/old")!
         let to = URL(string: "https://books.example.com/new")!
-        StubURLProtocol.registry.stub(url: from.absoluteString, Stub(redirectTo: to))
+        StubURLProtocol.registry.stub(url: from.absoluteString, StubURLProtocol.Stub(redirectTo: to))
         StubURLProtocol.registry.stub(url: to.absoluteString, .html("moved here"))
 
         let response = try await client.fetch(url: from, headers: [:], request: request(retries: 0))
@@ -348,7 +348,7 @@ final class HTTPClientTests: XCTestCase {
 
     func testCancellationIsClassifiedAsCancelledAndNotRetried() async {
         let url = URL(string: "https://books.example.com/slow")!
-        let slow = Stub(statusCode: 200, headers: ["Content-Type": "text/html"], body: Data("late".utf8), delay: 1.0)
+        let slow = StubURLProtocol.Stub(statusCode: 200, headers: ["Content-Type": "text/html"], body: Data("late".utf8), delay: 1.0)
         StubURLProtocol.registry.stub(url: url.absoluteString, slow)
 
         let client = self.client!

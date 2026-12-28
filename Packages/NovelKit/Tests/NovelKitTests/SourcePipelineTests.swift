@@ -426,7 +426,7 @@ final class SourcePipelineTests: XCTestCase {
         let stored = try sourceRepository.upsert(source)
 
         let tester = SourceTester(engine: makeEngine())
-        let report = await tester.testAndRecord(source: stored, in: sourceRepository, keyword: "测试", now: 33333)
+        let report = try await tester.testAndRecord(source: stored, in: sourceRepository, keyword: "测试", now: 33333)
 
         XCTAssertFalse(report.passed)
         XCTAssertEqual(report.failedStage, .search)
