@@ -58,6 +58,9 @@ public enum AppError: Error, Equatable, Sendable {
     case accessRestricted(String)
     /// 规则需要当前构建未启用的引擎（如 `xpath`）。M2 起使用。
     case unsupportedEngine(String)
+    /// 书已加入书架，但所属书源已被删除（`book.source_id` 为 NULL 或查不到书源），且本章没有缓存。
+    /// 按设计方案 SH-04：已缓存章节仍可读，未缓存章节给出该错误，不做任何绕过或自动重挂。M3 起使用。
+    case sourceMissing(String)
 
     /// 把任意底层错误包装为 `AppError`：已经是 `AppError` 的原样返回；`DatabaseError` 按 SQLite 主结果码归类。
     public static func wrapping(operation: String, _ error: Error) -> AppError {
@@ -148,6 +151,8 @@ extension AppError: LocalizedError {
             return "访问受限：\(message)"
         case let .unsupportedEngine(engine):
             return "规则需要 \(engine) 引擎，当前构建未启用（可保存，但无法执行）。"
+        case let .sourceMissing(message):
+            return "书源缺失：\(message)"
         }
     }
 }

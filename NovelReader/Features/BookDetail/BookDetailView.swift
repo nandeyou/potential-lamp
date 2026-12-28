@@ -1,11 +1,13 @@
 import SwiftUI
 import NovelKit
 
-/// 详情页（M2）：书名 / 作者 / 简介 / 封面（失败用占位图）、目录预览与重试；底部“加入书架”入口在 M3 接入。
+/// 详情页（M3）：书名 / 作者 / 简介 / 封面（失败用占位图）、目录预览（前 20 章）与重试；
+/// 底部“加入书架”单事务写入 Book + Chapters，成功后变为“开始阅读”进入阅读器。
 ///
 /// - 详情加载失败：错误状态 + 重试（不绕过登录 / 验证码 / 付费）；
 /// - 目录加载失败：展示错误与“重试加载目录”，并禁用加入书架；
-/// - 目录预览只展示前 `previewLimit` 章，完整目录与阅读在 M3 提供。
+/// - 已在书架的书再次进入时直接显示“已在书架 · 开始阅读”，不重复写入；
+/// - 加入书架后异步缓存封面到本地 Covers 目录，失败不影响阅读。
 struct BookDetailView: View {
 
     @EnvironmentObject private var environment: AppEnvironment
@@ -17,7 +19,7 @@ struct BookDetailView: View {
     let initialAuthor: String
     let sourceName: String
 
-    private static let previewLimit = 30
+    private static let previewLimit = 20
 
     init(source: BookSource, bookURL: URL, initialName: String, initialAuthor: String, sourceName: String) {
         self.source = source
@@ -41,7 +43,32 @@ struct BookDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) { bottomBar }
         .task(id: bookURL) {
-            await model.load(source: source, bookURL: bookURL, engine: environment.engine)
+            await model.load(
+                source: source,
+                bookURL: bookURL,
+                engine: environment.engine,
+                books: environment.books
+            )
+        }
+        .onChange(of: model.addedBookID) { bookID in
+            guard bookID != nil else { return }
+            Task { await cacheCoverIfNeeded() }
+        }
+        .alert(
+            "提示",
+            isPresented: Binding(
+                get: { model.notice != nil },
+                set: { presented in
+                    if !presented {
+                        model.notice = nil
+                    }
+                }
+            ),
+            presenting: model.notice
+        ) { _ in
+            Button("知道了", role: .cancel) {}
+        } message: { text in
+            Text(text)
         }
     }
 
@@ -154,7 +181,12 @@ struct BookDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     Task {
-                        await model.load(source: source, bookURL: bookURL, engine: environment.engine)
+                        await model.load(
+                            source: source,
+                            bookURL: bookURL,
+                            engine: environment.engine,
+                            books: environment.books
+                        )
                     }
                 } label: {
                     Label("重试", systemImage: "arrow.clockwise")
@@ -175,7 +207,7 @@ struct BookDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("简介为空（书源的 intro 规则没有匹配到内容）。")
+                Text("暂无简介（书源的 intro 规则没有匹配到内容）。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -262,7 +294,7 @@ struct BookDetailView: View {
                 }
             }
             if model.toc.count > Self.previewLimit {
-                Text("仅预览前 \(Self.previewLimit) 章（共 \(model.toc.count) 章）；完整目录与阅读在 M3 提供。")
+                Text("仅预览前 \(Self.previewLimit) 章（共 \(model.toc.count) 章）；完整目录在阅读器内查看。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.top, 8)
@@ -272,28 +304,75 @@ struct BookDetailView: View {
 
     // MARK: - 底部操作栏
 
+    @ViewBuilder
     private var bottomBar: some View {
         VStack(spacing: 6) {
-            Button {
-                // M3 接入：单事务写入 Book + 全部 Chapter（重复点击幂等）
-            } label: {
-                Label("加入书架（M3 接入）", systemImage: "plus.circle")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(true)
-            .accessibilityHint("加入书架与阅读器将在 M3 提供")
+            if let bookID = model.addedBookID {
+                NavigationLink {
+                    ReaderView(bookID: bookID)
+                } label: {
+                    Label("开始阅读", systemImage: "book.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
 
-            Text(model.canAddToBookshelf
-                 ? "详情与目录已解析完成；加入书架与阅读器将在 M3 接入。"
-                 : "目录尚未成功加载：目录加载失败时“加入书架”不可用，请先重试目录。")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+                Text(model.wasExistingBook
+                     ? "这本书已在书架中（未重复写入）；点“开始阅读”从上次保存的位置继续。"
+                     : "已加入书架；封面会在后台缓存，阅读进度与章节缓存自动保存。")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            } else {
+                Button {
+                    Task {
+                        await model.addToBookshelf(source: source, library: environment.libraryService)
+                    }
+                } label: {
+                    Label(model.isAdding ? "正在加入…" : "加入书架", systemImage: "plus.circle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(!model.canAddToBookshelf || model.isAdding)
+                .accessibilityHint("单事务写入书籍与全部章节；目录加载失败时不可用")
+
+                Text(bottomHintText)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .padding(.horizontal, AppTheme.pagePadding)
         .padding(.vertical, 10)
         .background(.ultraThinMaterial)
+    }
+
+    private var bottomHintText: String {
+        if model.isAdding {
+            return "正在写入书架…"
+        }
+        if case let .failed(message) = model.addPhase {
+            return "加入书架失败：\(message)（可重试）"
+        }
+        return model.canAddToBookshelf
+            ? "详情与目录已解析完成；加入书架会一次写入书籍与全部章节，重复加入不会产生重复书。"
+            : "目录尚未成功加载：目录加载失败时“加入书架”不可用，请先重试目录。"
+    }
+
+    // MARK: - 封面缓存
+
+    /// 加入书架后异步下载封面到本地 Covers 目录并回填 `book.cover_path`；失败保持占位图。
+    private func cacheCoverIfNeeded() async {
+        guard let books = environment.books, let bookID = model.addedBookID else { return }
+        guard let book = try? books.fetch(id: bookID) else { return }
+        if let path = book.coverPath, environment.coverStore.hasCover(fileName: path) {
+            return
+        }
+        guard let remote = book.coverURL.flatMap(URL.init(string:)) else { return }
+        let fileName = await environment.coverStore.download(from: remote)
+        guard let fileName, var latest = try? books.fetch(id: bookID) else { return }
+        latest.coverPath = fileName
+        try? books.update(latest)
     }
 }

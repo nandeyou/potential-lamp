@@ -1,16 +1,40 @@
 import SwiftUI
+import Foundation
 
-/// 设置页（M1 为静态说明 + 本地数据状态；M3 起增加阅读设置、M4 起增加听书设置与缓存管理入口）。
+/// 设置页（M3：阅读设置、最近阅读、缓存管理与服务状态；M4 起增加听书设置）。
 struct SettingsView: View {
 
     @EnvironmentObject private var environment: AppEnvironment
+    @EnvironmentObject private var readerSettings: ReaderSettingsStore
+    @State private var showReaderSettings = false
 
     var body: some View {
         NavigationStack {
             List {
                 Section("关于") {
                     LabeledContent("版本", value: Self.versionText)
-                    LabeledContent("当前阶段", value: "M2 · 书源引擎、聚合搜索与测试报告")
+                    LabeledContent("当前阶段", value: "M3 · 书架、阅读器、缓存与历史")
+                }
+
+                Section("阅读与缓存") {
+                    LabeledContent("阅读服务", value: environment.readerStatusText)
+                    LabeledContent("当前字号 / 行距", value: "\(Int(readerSettings.fontSize)) / \(String(format: "%.1f", readerSettings.lineSpacing))")
+                    LabeledContent("缓存上限", value: readerSettings.cacheLimitText)
+                    Button {
+                        showReaderSettings = true
+                    } label: {
+                        Label("打开阅读设置（字号 / 行距 / 主题）", systemImage: "textformat.size")
+                    }
+                    NavigationLink {
+                        HistoryView()
+                    } label: {
+                        Label("最近阅读", systemImage: "clock.arrow.circlepath")
+                    }
+                    NavigationLink {
+                        CacheManagerView()
+                    } label: {
+                        Label("缓存管理", systemImage: "externaldrive")
+                    }
                 }
 
                 Section("书源引擎") {
@@ -38,6 +62,10 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("设置")
+            .sheet(isPresented: $showReaderSettings) {
+                ReaderSettingsSheet()
+                    .environmentObject(readerSettings)
+            }
         }
     }
 

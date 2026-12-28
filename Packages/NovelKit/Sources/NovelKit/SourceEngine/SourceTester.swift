@@ -334,6 +334,8 @@ public final class SourceTester: @unchecked Sendable {
             return "规则使用了 \(engine) 引擎，当前构建未启用（可保存并标记，但无法执行）"
         case .validation:
             return "书源校验失败：请重新编辑并校验规则"
+        case .sourceMissing:
+            return "书源已被删除：只能阅读已缓存章节；如需在线获取，请重新导入并启用对应书源"
         case .notFound, .storage:
             return "本地数据读写失败：请重试"
         }

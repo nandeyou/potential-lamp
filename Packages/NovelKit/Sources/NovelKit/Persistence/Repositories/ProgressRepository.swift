@@ -215,8 +215,8 @@ public struct ProgressRepository: Sendable {
 
     // MARK: - 内部实现
 
-    /// 解析并规整定位（须在事务内调用）。
-    private static func resolve(bookID: String, locator: ReadingLocator, in db: Database) throws -> ResolvedLocation {
+    /// 解析并规整定位（须在事务内调用）。`LibraryService.refreshTOC` 复用同一实现做目录刷新后的进度校正。
+    static func resolve(bookID: String, locator: ReadingLocator, in db: Database) throws -> ResolvedLocation {
         let bookCount = try Int.fetchOne(
             db,
             sql: "SELECT COUNT(*) FROM book WHERE id = ?",

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 四 Tab 壳：书架 / 搜索 / 书源 / 设置。
-/// M4 接入听书后，会在这里通过 `.safeAreaInset(edge: .bottom)` 叠加迷你播放器。
+/// M3 起书架、阅读器、目录、历史与缓存管理已接入；M4 接入听书后，会在这里通过 `.safeAreaInset(edge: .bottom)` 叠加迷你播放器。
 struct RootView: View {
 
     @EnvironmentObject private var environment: AppEnvironment
