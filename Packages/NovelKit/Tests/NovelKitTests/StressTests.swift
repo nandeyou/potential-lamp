@@ -146,7 +146,8 @@ final class StressTests: XCTestCase {
             }
             XCTAssertEqual(cachedCount, stats.cachedChapterCount, file: file, line: line)
             XCTAssertEqual(cachedCount * unitBytes, stats.totalBytes, file: file, line: line)
-            XCTAssertEqual(stats.cachedChapterCount, stats.bookCount, file: file, line: line)
+            // 有缓存行时只涉及这一本书，全部清空后 bookCount 回到 0
+            XCTAssertEqual(stats.bookCount, cachedCount > 0 ? 1 : 0, file: file, line: line)
         }
 
         var totalEvicted = 0
