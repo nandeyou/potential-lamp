@@ -149,7 +149,7 @@ public struct CacheRepository: Sendable {
                     createdAt: existingCreatedAt ?? timestamp,
                     lastAccessedAt: timestamp
                 )
-                var storedCache = cache
+                let storedCache = cache
                 try storedCache.save(db)
 
                 chapter.cacheState = .cached

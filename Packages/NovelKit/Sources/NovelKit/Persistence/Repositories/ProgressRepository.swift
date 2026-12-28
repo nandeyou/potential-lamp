@@ -204,7 +204,7 @@ public struct ProgressRepository: Sendable {
                     lastPlayedAt: nil,
                     updatedAt: timestamp
                 )
-                var stored = created
+                let stored = created
                 try stored.insert(db)
                 return created
             }
@@ -328,7 +328,7 @@ public struct ProgressRepository: Sendable {
                 lastMode: mode,
                 updatedAt: timestamp
             )
-            var stored = created
+            let stored = created
             try stored.insert(db)
             reading = created
         }
@@ -367,7 +367,7 @@ public struct ProgressRepository: Sendable {
                 lastPlayedAt: mode == .listen ? timestamp : nil,
                 updatedAt: timestamp
             )
-            var stored = created
+            let stored = created
             try stored.insert(db)
             listening = created
         }

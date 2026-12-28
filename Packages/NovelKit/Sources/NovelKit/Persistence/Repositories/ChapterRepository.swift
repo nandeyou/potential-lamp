@@ -198,7 +198,7 @@ public struct ChapterRepository: Sendable {
 
     /// 在调用方已开启的事务中逐条插入已校验的章节；任何一条失败都会抛错，由外层事务整体回滚。
     static func insertValidated(_ chapters: [Chapter], in db: Database) throws {
-        for var chapter in chapters {
+        for chapter in chapters {
             try chapter.insert(db)
         }
     }

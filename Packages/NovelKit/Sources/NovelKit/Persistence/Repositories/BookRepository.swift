@@ -111,7 +111,7 @@ public struct BookRepository: Sendable {
                     return .existing(existing)
                 }
                 let orderedChapters = try ChapterRepository.validateForNewBook(chapters, bookID: book.id)
-                var storedBook = book
+                let storedBook = book
                 try storedBook.insert(db)
                 try ChapterRepository.insertValidated(orderedChapters, in: db)
                 return .inserted(book)
@@ -130,7 +130,7 @@ public struct BookRepository: Sendable {
                 guard try Self.exists(id: book.id, in: db) else {
                     throw AppError.notFound(entity: "book", id: book.id)
                 }
-                var stored = book
+                let stored = book
                 try stored.save(db)
             }
         } catch {

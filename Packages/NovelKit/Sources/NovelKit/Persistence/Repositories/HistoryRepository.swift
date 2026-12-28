@@ -147,7 +147,7 @@ enum HistoryWriter {
             chapterTitle: chapterTitle,
             readAt: readAt
         )
-        var stored = created
+        let stored = created
         try stored.insert(db)
         return created
     }
