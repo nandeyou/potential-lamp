@@ -53,7 +53,7 @@ public struct HTMLDocument {
     }
 
     private func removeComments(in node: Node) {
-        for child in node.childNodes() {
+        for child in node.getChildNodes() {
             if child is Comment {
                 try? child.remove()
             } else {
@@ -132,7 +132,7 @@ public enum HTMLText {
         if isBlock && !output.isEmpty && !output.hasSuffix("\n") {
             output += "\n"
         }
-        for child in element.childNodes() {
+        for child in element.getChildNodes() {
             appendBlockAware(child, into: &output)
         }
         if isBlock && !output.isEmpty && !output.hasSuffix("\n") {

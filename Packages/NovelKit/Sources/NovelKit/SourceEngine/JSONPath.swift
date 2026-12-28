@@ -34,7 +34,7 @@ public enum JSONPath {
         }
         let chars = Array(trimmed)
         var index = 1
-        var steps: [Step] = []
+        var steps: [Expression.Step] = []
 
         func readKey(until terminators: Set<Character>) throws -> String {
             let start = index
