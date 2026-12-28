@@ -67,6 +67,20 @@ enum ReaderTheme: String, CaseIterable, Identifiable, Sendable {
         isDark ? Color.white.opacity(0.16) : Color.black.opacity(0.08)
     }
 
+    /// 听书当前段的高亮底色（M4）：四种主题下都能与正文、底色区分，且不压过文字对比度。
+    var ttsHighlight: Color {
+        switch self {
+        case .paper:
+            return Color(red: 0.93, green: 0.78, blue: 0.48).opacity(0.32)
+        case .eyeCare:
+            return Color(red: 0.95, green: 0.72, blue: 0.30).opacity(0.36)
+        case .beanPaste:
+            return Color(red: 0.95, green: 0.82, blue: 0.42).opacity(0.42)
+        case .night:
+            return Color(red: 0.86, green: 0.73, blue: 0.55).opacity(0.26)
+        }
+    }
+
     /// 应用主题：手动指定用 `theme`；跟随系统时浅色用纸白、深色用夜间黑。
     static func effective(theme: ReaderTheme, followSystem: Bool, systemDark: Bool) -> ReaderTheme {
         guard followSystem else { return theme }

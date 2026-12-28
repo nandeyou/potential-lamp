@@ -142,17 +142,25 @@ final class RequestSchedulerTests: XCTestCase {
     func testWithSlotUsesInjectedClockAndSleeperWithoutRealWaiting() async {
         let clock = FakeClock(0)
         let sleeps = Recorder<UInt64>()
+        let starts = Recorder<TimeInterval>()
+        // 注入的睡眠不真实等待，只把假时钟推进相应的秒数：等待期间时钟从未前进的调用不会空转。
         let scheduler = RequestScheduler(
             clock: { clock.now },
-            sleeper: { nanoseconds in sleeps.append(nanoseconds) }
+            sleeper: { nanoseconds in
+                sleeps.append(nanoseconds)
+                clock.advance(Double(nanoseconds) / 1_000_000_000)
+            }
         )
 
-        // 5 个并发调用同一源：第 1 个不等待，其余依次等待 250/500/750/1000ms（顺序可能交错）
+        // 5 个并发调用同一源（间隔 250ms）：第 1 个不等待，其余在虚拟时间里依次排到 250/500/750/1000ms
         var results: [Int] = []
         await withTaskGroup(of: Int?.self) { group in
             for index in 0..<5 {
                 group.addTask {
-                    try? await scheduler.withSlot(sourceID: "same", minIntervalMs: 250) { index }
+                    try? await scheduler.withSlot(sourceID: "same", minIntervalMs: 250) {
+                        starts.append(clock.now)
+                        return index
+                    }
                 }
             }
             for await value in group {
@@ -163,31 +171,58 @@ final class RequestSchedulerTests: XCTestCase {
         }
 
         XCTAssertEqual(results.sorted(), [0, 1, 2, 3, 4])
-        let waitedMs = sleeps.snapshot().map { Int($0 / 1_000_000) }.sorted()
-        XCTAssertEqual(waitedMs, [250, 500, 750, 1000])
+        // 至少发生 4 次等待，且每次等待都是毫秒级的正整数
+        let waited = sleeps.snapshot()
+        XCTAssertGreaterThanOrEqual(waited.count, 4)
+        XCTAssertTrue(waited.allSatisfy { $0 > 0 && $0 % 1_000 == 0 }, "\(waited)")
+
+        // 核心不变量：实际开始时刻（虚拟时钟）两两间隔 ≥ 250ms，总跨度 ≥ 1s
+        let startTimes = starts.snapshot().sorted()
+        XCTAssertEqual(startTimes.count, 5)
+        for index in 1..<startTimes.count {
+            let gap = startTimes[index] - startTimes[index - 1]
+            XCTAssertGreaterThanOrEqual(gap, 0.25 - 1e-9, "第 \(index) 次与第 \(index - 1) 次开始间隔 \(gap)s，应 ≥ 0.25s")
+        }
+        XCTAssertGreaterThanOrEqual(startTimes[4] - startTimes[0], 1.0 - 1e-9)
+
         let inFlight = await scheduler.currentInFlight
         let waiting = await scheduler.waitingCount
         XCTAssertEqual(inFlight, 0)
         XCTAssertEqual(waiting, 0)
     }
 
-    // MARK: - 真实时间：同源 5 并发间隔 ≥ minIntervalMs
+    // MARK: - 并发下的同源间隔 ≥ minIntervalMs（虚拟时钟：不受 CI 负载抖动影响）
 
+    /// 用注入的虚拟时钟驱动真实的并发路径：每个任务醒来时推进虚拟时钟，操作开始瞬间记录虚拟时刻。
+    /// 相比墙钟更稳定：不会因为 runner 卡顿让“开始记录”本身被延迟而误报；且检验的正是调度器的真实保证
+    /// （上一请求占用时刻 + interval 之前，同源下一次操作不会开始）。
     func testFiveConcurrentRequestsToSameSourceAreSpacedByMinInterval() async {
-        let scheduler = RequestScheduler(maximumConcurrentRequests: 3)
-        let stamps = Recorder<TimeInterval>()
-        let failures = Recorder<String>()
+        let clock = FakeClock(1_000)
+        let base: TimeInterval = 1_000
         let minIntervalMs = 80
+        let claims = Recorder<TimeInterval>()
+        let results = Recorder<Int>()
+        let failures = Recorder<String>()
+
+        let scheduler = RequestScheduler(
+            maximumConcurrentRequests: 3,
+            clock: { clock.now },
+            sleeper: { nanoseconds in
+                // 虚拟时间推进到本次睡眠结束；两个等待者重叠时时钟可能略微多走，但不会倒退。
+                clock.advance(Double(nanoseconds) / 1_000_000_000)
+            },
+            onSourceTurnClaimed: { _, now in
+                // 在 actor 内同步回调：记录的是“占用开始时刻”本身，而不是操作被调度执行的时刻，避免 runner 抖动干扰。
+                claims.append(now - base)
+            }
+        )
 
         await withTaskGroup(of: Void.self) { group in
-            for _ in 0..<5 {
+            for index in 0..<5 {
                 group.addTask {
                     do {
-                        _ = try await scheduler.withSlot(sourceID: "source-same", minIntervalMs: minIntervalMs) {
-                            stamps.append(ProcessInfo.processInfo.systemUptime)
-                            try? await Task.sleep(nanoseconds: 5_000_000)
-                            return 0
-                        }
+                        let value = try await scheduler.withSlot(sourceID: "source-same", minIntervalMs: minIntervalMs) { index }
+                        results.append(value)
                     } catch {
                         failures.append("\(error)")
                     }
@@ -197,20 +232,26 @@ final class RequestSchedulerTests: XCTestCase {
         }
 
         XCTAssertTrue(failures.snapshot().isEmpty, "不应有失败：\(failures.snapshot())")
-        let times = stamps.snapshot().sorted()
+        XCTAssertEqual(results.snapshot().sorted(), [0, 1, 2, 3, 4])
+        let times = claims.snapshot().sorted()
         XCTAssertEqual(times.count, 5)
-        // 容差 5ms：等待只会偏长不会偏短
-        let tolerance = 0.075
+        // 不变量：任意相邻两次占用开始时刻的间隔 ≥ minInterval（80ms）
+        let tolerance = 1e-6
         for index in 1..<times.count {
             let gap = times[index] - times[index - 1]
             XCTAssertGreaterThanOrEqual(
                 gap,
-                tolerance,
-                "同源第 \(index) 次与第 \(index - 1) 次请求间隔 \(Int(gap * 1000))ms，应 ≥ \(minIntervalMs)ms"
+                Double(minIntervalMs) / 1000.0 - tolerance,
+                "同源第 \(index) 次与第 \(index - 1) 次请求间隔 \(gap * 1000)ms，应 ≥ \(minIntervalMs)ms"
             )
         }
-        // 总跨度约 4 × 80ms = 320ms
-        XCTAssertGreaterThanOrEqual(times[4] - times[0], 0.30)
+        // 总跨度至少 4 × 80ms = 320ms
+        XCTAssertGreaterThanOrEqual(times[4] - times[0], 4 * Double(minIntervalMs) / 1000.0 - tolerance)
+
+        let inFlight = await scheduler.currentInFlight
+        let waiting = await scheduler.waitingCount
+        XCTAssertEqual(inFlight, 0)
+        XCTAssertEqual(waiting, 0)
     }
 
     // MARK: - 全局并发 ≤ 3

@@ -87,6 +87,22 @@ final class ReaderViewModel: ObservableObject {
         return book?.title ?? "阅读"
     }
 
+    // MARK: - 与听书（M4）的单写者协议
+
+    private var tts: TTSController? { environment?.tts }
+
+    /// 听书正在播放 / 加载同一本书：此时 TTS 是位置的唯一写者，阅读器不写位置（手动滚动只停跟随，不覆盖听书进度）。
+    var isListeningActively: Bool {
+        guard let tts, let book else { return false }
+        return tts.book?.id == book.id && tts.isActivelySpeaking
+    }
+
+    /// 听书会话（播放 / 暂停 / 启动恢复的暂停态）属于当前书。
+    var hasListeningSession: Bool {
+        guard let tts, let book else { return false }
+        return tts.book?.id == book.id && tts.state != .idle
+    }
+
     // MARK: - 装配与打开
 
     func configure(environment: AppEnvironment, settings: ReaderSettingsStore) {
@@ -130,7 +146,11 @@ final class ReaderViewModel: ObservableObject {
         let reading = try? progressRepo.fetchReadingProgress(bookID: bookID)
         let targetID: String
         let targetParagraph: Int
-        if let reading, list.contains(where: { $0.id == reading.chapterID }) {
+        // 听书会话（播放 / 暂停 / 启动恢复）属于这本书时，阅读器打开在听书所在章节与段落
+        if let locator = tts?.currentLocator, tts?.book?.id == bookID, tts?.state != .idle, list.contains(where: { $0.id == locator.chapterID }) {
+            targetID = locator.chapterID
+            targetParagraph = max(0, locator.paragraphIndex)
+        } else if let reading, list.contains(where: { $0.id == reading.chapterID }) {
             targetID = reading.chapterID
             targetParagraph = max(0, reading.paragraphIndex)
         } else {
@@ -181,16 +201,19 @@ final class ReaderViewModel: ObservableObject {
             }
             phase = .loaded
 
-            // 打开书 / 切章后写统一位置与历史（章节、章序、段落、offset 0、mode = read）
+            // 打开书 / 切章后写统一位置与历史（章节、章序、段落、offset 0、mode = read）；
+            // 听书正在播放同一本书时不写，避免与 TTS 的 .listen 写入互相覆盖。
             let clamped = min(targetParagraph, max(paragraphs.count - 1, 0))
             currentVisibleParagraph = clamped
             restoreParagraphTarget = clamped
-            _ = try? progressRepo.updateLocator(
-                bookID: currentBook.id,
-                locator: ReadingLocator(chapterID: chapterID, chapterIndex: index, paragraphIndex: clamped, utf16Offset: 0),
-                mode: .read,
-                at: Date().timeIntervalSince1970
-            )
+            if !isListeningActively {
+                _ = try? progressRepo.updateLocator(
+                    bookID: currentBook.id,
+                    locator: ReadingLocator(chapterID: chapterID, chapterIndex: index, paragraphIndex: clamped, utf16Offset: 0),
+                    mode: .read,
+                    at: Date().timeIntervalSince1970
+                )
+            }
             enforceCacheLimit(protectedBookID: currentBook.id)
             prefetchNextIfNeeded(currentIndex: index, visibleParagraph: clamped)
         } catch {
@@ -234,6 +257,8 @@ final class ReaderViewModel: ObservableObject {
     func saveNow(triggerPrefetch: Bool = false) {
         pendingSaveTask?.cancel()
         pendingSaveTask = nil
+        // 听书正在播放 / 加载同一本书：阅读器不写位置（单写者协议），避免旧段落覆盖听书进度
+        guard !isListeningActively else { return }
         guard phase == .loaded,
               let currentBook = book,
               let chapterID = currentChapterID,
@@ -273,8 +298,26 @@ final class ReaderViewModel: ObservableObject {
             return
         }
         saveNow()
-        Task {
-            await loadChapter(chapterID: target.id, restoreParagraph: 0)
+        let currentBookID = book?.id
+        let shouldPauseTTS = tts?.book?.id == currentBookID && tts?.state != .idle
+        Task { [weak self] in
+            guard let self else { return }
+            // 手动切章 / 目录跳转：先暂停听书并落盘，再写新位置（单写者协议）
+            if shouldPauseTTS, let tts = self.tts {
+                await tts.pauseForNavigation()
+            }
+            await self.loadChapter(chapterID: target.id, restoreParagraph: 0)
+        }
+    }
+
+    /// 阅读器跟随听书：切到听书正在朗读的章节与段落（不暂停听书、不写位置）。
+    func followTTSChapter(chapterID: String, paragraphIndex: Int) {
+        guard chapters.contains(where: { $0.id == chapterID }) else { return }
+        if chapterID == currentChapterID, phase == .loaded {
+            return
+        }
+        Task { [weak self] in
+            await self?.loadChapter(chapterID: chapterID, restoreParagraph: max(0, paragraphIndex))
         }
     }
 
@@ -332,6 +375,11 @@ final class ReaderViewModel: ObservableObject {
             return
         }
         guard let currentBook = book else { return }
+        // 播放中禁用刷新目录（设计方案 4.5）：暂停后再刷新，下次恢复播放前 TTS 会重新读取章节快照
+        if isListeningActively {
+            notice = "听书播放中，请先暂停再刷新目录。"
+            return
+        }
         guard let tocURLString = currentBook.tocURL, let tocURL = URL(string: tocURLString) else {
             notice = "缺少目录地址（toc_url），无法刷新目录。"
             return

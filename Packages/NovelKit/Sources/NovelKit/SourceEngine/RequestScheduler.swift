@@ -2,10 +2,12 @@ import Foundation
 
 /// 请求限速与全局并发控制（设计方案 3.7 / 5.4）。
 ///
-/// - **单源限速**：`reserve(sourceID:minIntervalMs:)` 在 actor 内同步计算本次需要等待的毫秒数并推进该源的“下一次可用时间”，
-///   调用方在 actor 外（或 `withSlot` 内的 sleep）等待后再发请求；因为推进发生在挂起之前，多个并发调用会依次排队，不会同时放行。
+/// - **单源限速**：`withSlot` 在真正开始操作前通过 `waitForSourceTurn` 循环检查当前时刻是否已到该源的下一个可用时刻：
+///   未到则睡眠到该时刻后重新检查；到了才把 `nextAvailable` 推进 `minIntervalMs` 并立即开始。
+///   因为“检查 + 占用时刻”在 actor 内是不可分割的，即使某个调用在等待后被系统延迟调度，
+///   它也只能把后续同名请求继续往后推，不会出现两个同源请求挤在同一时刻放行。
 /// - **全局并发**：同一时刻在途请求数不超过 `maximumConcurrentRequests`（默认 3）。名额用 FIFO 等待队列移交，释放时直接唤起下一个等待者。
-/// - **可注入时钟与睡眠**：单测用假时钟断言等待序列（不真实等待），或用真实时钟 + 时间戳断言同源请求间隔 ≥ `minIntervalMs`。
+/// - **可注入时钟与睡眠**：单测用假时钟 + 注入睡眠断言等待序列（不真实等待），或用真实时钟 + 时间戳断言同源请求间隔 ≥ `minIntervalMs`。
 public actor RequestScheduler {
 
     public typealias Clock = @Sendable () -> TimeInterval
@@ -16,6 +18,8 @@ public actor RequestScheduler {
 
     private let clock: Clock
     private let sleeper: Sleeper
+    /// 测试观察钩子：每当一次调用占用了某源的开始时刻（`now`），在 actor 内同步回调 `(sourceID, now)`。
+    private let onSourceTurnClaimed: (@Sendable (_ sourceID: String, _ now: TimeInterval) -> Void)?
     /// 每个书源的下一次可用时间（秒，时钟同源）。
     private var nextAvailable: [String: TimeInterval] = [:]
     /// 已占用（含已移交给等待者）的全局名额数。
@@ -26,11 +30,13 @@ public actor RequestScheduler {
     public init(
         maximumConcurrentRequests: Int = 3,
         clock: @escaping Clock = { ProcessInfo.processInfo.systemUptime },
-        sleeper: @escaping Sleeper = { try await Task.sleep(nanoseconds: $0) }
+        sleeper: @escaping Sleeper = { try await Task.sleep(nanoseconds: $0) },
+        onSourceTurnClaimed: (@Sendable (_ sourceID: String, _ now: TimeInterval) -> Void)? = nil
     ) {
         self.maximumConcurrentRequests = max(1, maximumConcurrentRequests)
         self.clock = clock
         self.sleeper = sleeper
+        self.onSourceTurnClaimed = onSourceTurnClaimed
     }
 
     // MARK: - 单源限速
@@ -59,17 +65,14 @@ public actor RequestScheduler {
 
     /// 在“单源限速 + 全局并发名额”约束下执行一次请求（或任意操作）。
     ///
-    /// 顺序：同步预留（推进下一次可用时间）→ 若需等待则 sleep → 获取全局名额（FIFO）→ 执行 `operation` → 释放名额。
-    /// `operation` 抛错时同样释放名额；sleep 被取消时直接抛出且不占用名额（该源的下次可用时间已推进，偏保守但安全）。
+    /// 顺序：等到该源的下一个可用时刻并占用它（循环检查，见 `waitForSourceTurn`）→ 获取全局名额（FIFO）→ 执行 `operation` → 释放名额。
+    /// `operation` 抛错时同样释放名额；等待期间被取消时直接抛出且不占用全局名额。
     public func withSlot<T: Sendable>(
         sourceID: String,
         minIntervalMs: Int,
         operation: @Sendable () async throws -> T
     ) async throws -> T {
-        let waitMs = reserve(sourceID: sourceID, minIntervalMs: minIntervalMs)
-        if waitMs > 0 {
-            try await sleeper(UInt64(waitMs) * 1_000_000)
-        }
+        try await waitForSourceTurn(sourceID: sourceID, minIntervalMs: minIntervalMs)
         await acquireSlot()
         do {
             let result = try await operation()
@@ -78,6 +81,27 @@ public actor RequestScheduler {
         } catch {
             releaseSlot()
             throw error
+        }
+    }
+
+    /// 等到该源的上一个请求之后至少 `minIntervalMs`，然后占用此刻并把下一次可用时刻推进到 `now + interval`。
+    ///
+    /// 与 `reserve` 的区别：等待量不是“预约那一刻”算一次就固定，而是醒来后用真实时钟重新检查，
+    /// 因此即使任务在睡眠结束后被延迟调度，实际开始时刻之间的间隔仍 ≥ `minIntervalMs`。
+    /// 等待被取消时 `sleeper` 抛错直接向上传递，不占用任何时刻或名额。
+    private func waitForSourceTurn(sourceID: String, minIntervalMs: Int) async throws {
+        let interval = Double(max(0, minIntervalMs)) / 1000.0
+        while true {
+            let now = clock()
+            let next = nextAvailable[sourceID] ?? now
+            if now >= next {
+                nextAvailable[sourceID] = now + interval
+                onSourceTurnClaimed?(sourceID, now)
+                return
+            }
+            // 向上取整到毫秒（吸收浮点误差），至少睡 1ms，避免时钟精度导致的空转。
+            let waitMs = max(1, Int(((next - now) * 1000.0 - 1e-6).rounded(.up)))
+            try await sleeper(UInt64(waitMs) * 1_000_000)
         }
     }
 

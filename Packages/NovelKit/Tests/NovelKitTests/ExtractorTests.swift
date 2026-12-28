@@ -295,18 +295,27 @@ final class ExtractorTests: XCTestCase {
         let document = ExtractionInput.document(try Fixture.html("detail.html"))
         XCTAssertEqual(try Extractors.fieldString(.pipe([css(".missing"), regex("(.+)"), css("a")]), in: document), "")
         XCTAssertEqual(try Extractors.fieldString(.pipe([regex("zzz-no-match"), css("a")]), in: document), "")
-        XCTAssertEqual(try Extractors.fieldString(.pipe([jsonpath("$.x"), css("a")]), in: document), "")
+        // 前一步空结果直接终止管道：后续的 jsonpath 不会在 HTML 作用域上被求值（否则会报作用域类型错误）
+        XCTAssertEqual(try Extractors.fieldString(.pipe([css(".missing"), jsonpath("$.x")]), in: document), "")
+        XCTAssertEqual(try Extractors.fieldString(.pipe([regex("zzz-no-match"), jsonpath("$.x")]), in: document), "")
+
+        // 对照：jsonpath 直接作用于 HTML 文档是作用域类型错误（parsing），而不是“空结果”
+        assertAppError(try Extractors.fieldString(.pipe([jsonpath("$.x"), css("a")]), in: document)) { error in
+            guard case let .parsing(message) = error else { return XCTFail("应为 parsing，实际 \(error)") }
+            XCTAssertTrue(message.contains("JSONPath"), message)
+        }
     }
 
     func testRegexListItemsFeedCSSFieldPipeline() throws {
         let document = ExtractionInput.document(try Fixture.html("detail.html"))
         let items = try Extractors.listItems(regex(#"<li class="chapter">.*?</li>"#), from: document)
-        XCTAssertEqual(items.count, 3)
+        // 夹具中第 4 个 `<li class="chapter">` 为空节点：正则列表与 CSS 列表一样返回所有匹配项（含空项），不做隐式过滤
+        XCTAssertEqual(items.count, 4)
         let names = try items.map { try Extractors.fieldString(field(css("a")), in: $0) }
-        XCTAssertEqual(names, ["第一章 星海之畔", "第二章 发光的碎片", "第三章 灯塔的方向"])
+        XCTAssertEqual(names, ["第一章 星海之畔", "第二章 发光的碎片", "第三章 灯塔的方向", ""])
         // 正则列表项上的正则字段
         let hrefs = try items.map { try Extractors.fieldString(field(regex(#"href="([^"]+)""#, group: 1)), in: $0) }
-        XCTAssertEqual(hrefs, ["/book/1001/1.html", "/book/1001/2.html", "1001/3.html"])
+        XCTAssertEqual(hrefs, ["/book/1001/1.html", "/book/1001/2.html", "1001/3.html", ""])
     }
 
     // MARK: - XPath（默认关闭）

@@ -25,8 +25,8 @@ final class URLTemplateTests: XCTestCase {
     }
 
     func testGB18030KeywordSupportsFourByteSequences() {
-        // U+20000 在 GB18030 中为 4 字节：95 32 82 36
-        XCTAssertEqual(URLTemplateRenderer.encodeKeyword("\u{20000}", charset: .gb18030), "%95%32%82%36")
+        // U+20000 在 GB18030 中为 4 字节：95 32 82 36；其中 ASCII 数字 2、6 属于 RFC 3986 未保留字符，不转义
+        XCTAssertEqual(URLTemplateRenderer.encodeKeyword("\u{20000}", charset: .gb18030), "%952%826")
     }
 
     func testDefaultQueryCharsetFollowsCharsetWhenOmitted() {

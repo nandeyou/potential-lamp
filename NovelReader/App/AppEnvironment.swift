@@ -2,12 +2,14 @@ import Foundation
 import NovelKit
 
 /// 应用级依赖装配：`AppPaths → AppDatabase → 各 Repository`，以及书源引擎
-/// （`RequestScheduler → HTTPClient → BookSourceEngine → SourceTester`）与 M3 的书架/缓存/章节内容服务。
+/// （`RequestScheduler → HTTPClient → BookSourceEngine → SourceTester`）、M3 的书架/缓存/章节内容服务与 M4 的听书控制器。
 ///
 /// - 网络组件默认严格 HTTPS（`allowsInsecureHTTP == false`，对应设计方案 3.7 的默认构建；
 ///   只有用户自有 HTTP 域名、在 Info.plist 为它加 ATS 例外并用 `ALLOW_INSECURE_HTTP_SOURCES` 重新编译时才应放开）。
 /// - 不维护登录态：`HTTPClient` 使用不持久化 Cookie / 缓存的 ephemeral 会话。
 /// - 打开数据库失败不会让 App 崩溃：错误写入 `startupFailure`，由 `RootView` 展示错误状态页；此时各服务属性全部为 nil。
+/// - `tts`（`TTSController`）始终存在：数据库不可用时其 `isAvailable == false`，不会开始播放。
+@MainActor
 final class AppEnvironment: ObservableObject {
 
     let database: AppDatabase?
@@ -34,6 +36,8 @@ final class AppEnvironment: ObservableObject {
     let contentService: ChapterContentService?
     /// 本地封面缓存（Covers 目录）。M3 起使用。
     let coverStore: CoverStore
+    /// 系统 TTS 听书控制器。M4 起使用。
+    let tts: TTSController
 
     /// 数据库文件路径（启动失败时为 nil）。
     let databasePath: String?
@@ -41,7 +45,8 @@ final class AppEnvironment: ObservableObject {
     let startupFailure: String?
 
     init(fileManager: FileManager = .default) {
-        self.coverStore = CoverStore(fileManager: fileManager)
+        let coverStore = CoverStore(fileManager: fileManager)
+        self.coverStore = coverStore
         do {
             let url = try AppPaths.databaseURL(fileManager: fileManager)
             let database = try AppDatabase.open(at: url)
@@ -65,18 +70,28 @@ final class AppEnvironment: ObservableObject {
             let scheduler = RequestScheduler(maximumConcurrentRequests: 3)
             let client = HTTPClient(configuration: HTTPClient.Configuration(allowsInsecureHTTP: false))
             let engine = BookSourceEngine(client: client, scheduler: scheduler)
-            self.scheduler = scheduler
-            self.httpClient = client
-            self.engine = engine
-            self.sourceTester = SourceTester(engine: engine)
-            self.libraryService = LibraryService(writer: database.writer)
-            self.cacheService = CacheService(writer: database.writer)
-            self.contentService = ChapterContentService(
+            let cacheService = CacheService(writer: database.writer)
+            let contentService = ChapterContentService(
                 engine: engine,
                 books: books,
                 chapters: chapters,
                 caches: cache,
                 sources: bookSources
+            )
+            self.scheduler = scheduler
+            self.httpClient = client
+            self.engine = engine
+            self.sourceTester = SourceTester(engine: engine)
+            self.libraryService = LibraryService(writer: database.writer)
+            self.cacheService = cacheService
+            self.contentService = contentService
+            self.tts = TTSController(
+                contentService: contentService,
+                books: books,
+                chapters: chapters,
+                progress: progress,
+                cacheService: cacheService,
+                coverStore: coverStore
             )
         } catch {
             self.database = nil
@@ -96,6 +111,14 @@ final class AppEnvironment: ObservableObject {
             self.databasePath = nil
             self.startupFailure = AppError.wrapping(operation: "AppEnvironment.init", error).errorDescription
                 ?? "本地数据库无法打开。"
+            self.tts = TTSController(
+                contentService: nil,
+                books: nil,
+                chapters: nil,
+                progress: nil,
+                cacheService: nil,
+                coverStore: coverStore
+            )
         }
     }
 
@@ -112,5 +135,10 @@ final class AppEnvironment: ObservableObject {
     /// 设置页展示用：阅读与缓存服务是否就绪。
     var readerStatusText: String {
         contentService == nil || libraryService == nil ? "不可用" : "已就绪（缓存优先、自动预取下一章、LRU 上限可调）"
+    }
+
+    /// 设置页展示用：听书服务是否就绪。
+    var ttsStatusText: String {
+        tts.isAvailable ? "已就绪（系统语音、后台音频、锁屏控制、定时停止）" : "不可用"
     }
 }

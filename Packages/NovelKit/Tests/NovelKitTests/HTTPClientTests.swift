@@ -192,11 +192,11 @@ final class HTTPClientTests: XCTestCase {
 
     func testNonRetryableHTTPStatusesFailWithoutRetry() async {
         let cases: [(Int, String)] = [
-            (400, "请求失败（HTTP 400）"),
-            (401, "访问受限（HTTP 401）"),
-            (403, "访问受限（HTTP 403）"),
-            (404, "页面不存在（HTTP 404）"),
-            (429, "请求过于频繁（HTTP 429）")
+            (400, "请求失败（HTTP 400）。"),
+            (401, "访问受限（HTTP 401）：需要登录或无权访问，本应用不做任何绕过。"),
+            (403, "访问受限（HTTP 403）：需要登录或无权访问，本应用不做任何绕过。"),
+            (404, "页面不存在（HTTP 404）。"),
+            (429, "请求过于频繁（HTTP 429），请稍后重试。")
         ]
         for (code, expectedText) in cases {
             StubURLProtocol.reset()

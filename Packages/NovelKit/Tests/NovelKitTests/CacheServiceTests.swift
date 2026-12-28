@@ -135,17 +135,20 @@ final class CacheServiceTests: XCTestCase {
     func testEnforceLimitEvictsLeastRecentlyAccessedFirst() throws {
         let env = try makeEnv()
 
+        // 按 last_accessed_at 升序淘汰：b1-c0(1000) → b2-c0(1500)，此时 200 ≤ 上限 200，停止。
         let result = try env.service.enforceLimit(maxBytes: 200)
-        XCTAssertEqual(result.evictedChapterIDs, ["b1-c0", "b2-c0", "b1-c1"])
+        XCTAssertEqual(result.evictedChapterIDs, ["b1-c0", "b2-c0"])
         XCTAssertEqual(result.bytesBefore, 400)
-        XCTAssertEqual(result.bytesAfter, 100)
-        XCTAssertEqual(result.remainingCount, 1)
+        XCTAssertEqual(result.bytesAfter, 200)
+        XCTAssertEqual(result.remainingCount, 2)
 
-        // 保留最近访问的 b1-c2
-        XCTAssertNotNil(try env.caches.fetch(chapterID: "b1-c2"))
-        XCTAssertEqual(try env.chapters.fetch(id: "b1-c2")?.cacheState, .cached)
+        // 保留最近访问的 b1-c1(2000) 与 b1-c2(3000)
+        for id in ["b1-c1", "b1-c2"] {
+            XCTAssertNotNil(try env.caches.fetch(chapterID: id))
+            XCTAssertEqual(try env.chapters.fetch(id: id)?.cacheState, ChapterCacheState.cached)
+        }
         // 被淘汰章节复位为未缓存，保留 last_attempt_at
-        for id in ["b1-c0", "b1-c1", "b2-c0"] {
+        for id in ["b1-c0", "b2-c0"] {
             XCTAssertNil(try env.caches.fetch(chapterID: id))
             let chapter = try XCTUnwrap(try env.chapters.fetch(id: id))
             XCTAssertEqual(chapter.cacheState, .none)
@@ -153,8 +156,17 @@ final class CacheServiceTests: XCTestCase {
             XCTAssertNil(chapter.cachedAt)
             XCTAssertNotNil(chapter.lastAttemptAt)
         }
-        XCTAssertEqual(try env.service.statistics().totalBytes, 100)
-        XCTAssertEqual(try env.service.statistics().cachedChapterCount, 1)
+        XCTAssertEqual(try env.service.statistics().totalBytes, 200)
+        XCTAssertEqual(try env.service.statistics().cachedChapterCount, 2)
+
+        // 再降到 100：只淘汰下一个最久未访问的 b1-c1，b1-c2 仍保留
+        let tighter = try env.service.enforceLimit(maxBytes: 100)
+        XCTAssertEqual(tighter.evictedChapterIDs, ["b1-c1"])
+        XCTAssertEqual(tighter.bytesBefore, 200)
+        XCTAssertEqual(tighter.bytesAfter, 100)
+        XCTAssertEqual(tighter.remainingCount, 1)
+        XCTAssertNil(try env.caches.fetch(chapterID: "b1-c1"))
+        XCTAssertNotNil(try env.caches.fetch(chapterID: "b1-c2"))
     }
 
     func testEnforceLimitProtectsCurrentBookAndStopsWhenOnlyProtectedRemains() throws {
@@ -191,7 +203,8 @@ final class CacheServiceTests: XCTestCase {
         XCTAssertEqual(result.remainingCount, 0)
         XCTAssertEqual(try env.service.statistics().totalBytes, 0)
         for id in ["b1-c0", "b1-c1", "b1-c2", "b2-c0"] {
-            XCTAssertEqual(try env.chapters.fetch(id: id)?.cacheState, .none)
+            // 显式写出枚举名：避免 `.none` 被推断为 Optional.none
+            XCTAssertEqual(try env.chapters.fetch(id: id)?.cacheState, ChapterCacheState.none)
         }
     }
 

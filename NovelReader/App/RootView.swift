@@ -1,11 +1,14 @@
 import SwiftUI
 
 /// 四 Tab 壳：书架 / 搜索 / 书源 / 设置。
-/// M3 起书架、阅读器、目录、历史与缓存管理已接入；M4 接入听书后，会在这里通过 `.safeAreaInset(edge: .bottom)` 叠加迷你播放器。
+/// M4 起通过 `.safeAreaInset(edge: .bottom)` 在 Tab 栏上方叠加迷你播放器（有听书会话时显示），
+/// 点迷你播放器或从书架的续听入口打开全屏播放器。
 struct RootView: View {
 
     @EnvironmentObject private var environment: AppEnvironment
+    @EnvironmentObject private var tts: TTSController
     @State private var selectedTab: AppTab = .bookshelf
+    @State private var showPlayer = false
 
     var body: some View {
         if let failure = environment.startupFailure {
@@ -29,6 +32,25 @@ struct RootView: View {
                 SettingsView()
                     .tabItem { Label("设置", systemImage: "gearshape") }
                     .tag(AppTab.settings)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if tts.hasActiveSession {
+                    MiniPlayerView(onTap: { showPlayer = true })
+                        .padding(.horizontal, 10)
+                        .padding(.bottom, 6)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: tts.hasActiveSession)
+            .fullScreenCover(isPresented: $showPlayer) {
+                NowPlayingView()
+                    .environmentObject(tts)
+                    .environmentObject(environment)
+            }
+            .task {
+                // 启动后不自动播放：有听书记录时只恢复暂停态迷你播放器
+                tts.refreshVoiceOptions()
+                tts.restoreDormantSession()
             }
         }
     }

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// NovelReader 入口：注入全局依赖（`AppEnvironment`）与本地阅读设置（`ReaderSettingsStore`）。
+/// NovelReader 入口：注入全局依赖（`AppEnvironment`）、听书控制器（`AppEnvironment.tts`）
+/// 与本地阅读设置（`ReaderSettingsStore`）。
 @main
 struct NovelReaderApp: App {
 
@@ -11,6 +12,7 @@ struct NovelReaderApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(environment)
+                .environmentObject(environment.tts)
                 .environmentObject(readerSettings)
                 .tint(AppTheme.accent)
         }
