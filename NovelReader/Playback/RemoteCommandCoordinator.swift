@@ -4,7 +4,7 @@ import MediaPlayer
 /// 远程命令协调器（设计方案 4.6）：全局只注册一次，闭包弱引用捕获控制器。
 ///
 /// 映射：play / pause / toggle / next / previous；`changePlaybackPositionCommand` 始终禁用（不支持 seek）。
-/// 无会话时全部禁用并返回 `.noActionableItem` 语义（通过 `setEnabled` 实现）。
+/// 无会话时全部禁用（`setEnabled(false, ...)`）；弱引用失效时回调返回 `.noActionableNowPlayingItem`。
 @MainActor
 final class RemoteCommandCoordinator {
 
@@ -27,27 +27,27 @@ final class RemoteCommandCoordinator {
         registered = true
 
         center.playCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
-            guard let self else { return .noActionableItem }
+            guard let self else { return .noActionableNowPlayingItem }
             Task { @MainActor in self.onPlay?() }
             return .success
         }
         center.pauseCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
-            guard let self else { return .noActionableItem }
+            guard let self else { return .noActionableNowPlayingItem }
             Task { @MainActor in self.onPause?() }
             return .success
         }
         center.togglePlayPauseCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
-            guard let self else { return .noActionableItem }
+            guard let self else { return .noActionableNowPlayingItem }
             Task { @MainActor in self.onToggle?() }
             return .success
         }
         center.nextTrackCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
-            guard let self else { return .noActionableItem }
+            guard let self else { return .noActionableNowPlayingItem }
             Task { @MainActor in self.onNext?() }
             return .success
         }
         center.previousTrackCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
-            guard let self else { return .noActionableItem }
+            guard let self else { return .noActionableNowPlayingItem }
             Task { @MainActor in self.onPrevious?() }
             return .success
         }
