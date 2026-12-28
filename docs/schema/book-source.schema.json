@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://novelreader.local/schema/book-source-v1.json",
+  "title": "NovelReader 书源 v1",
+  "description": "NovelReader 个人自用书源的最小规则子集。导入时先通过本 Schema 校验，再执行引擎级校验（前缀、URL 模板变量、regex 编译、表头黑名单等）。本格式不承诺兼容任何第三方书源格式。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "enabled",
+    "charset",
+    "baseUrl",
+    "searchUrl",
+    "headers",
+    "rules"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "书源格式版本，目前固定为 1。"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$",
+      "description": "书源唯一标识；同一 id 再次导入时由用户选择替换或取消。"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "展示名称。"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "是否参与聚合搜索与测试。禁用的书源仍可查看、编辑和导出。"
+    },
+    "charset": {
+      "enum": ["auto", "utf-8", "gbk", "gb18030"],
+      "description": "响应解码方式。auto 的顺序：BOM → HTTP Content-Type → HTML meta → UTF-8 → GB18030。gbk 在实现上使用 GB18030 解码（超集）。"
+    },
+    "queryCharset": {
+      "enum": ["utf-8", "gbk", "gb18030"],
+      "description": "可选。仅用于把 {{keyword}} 做 URL 百分号编码时使用的字符集；缺省时 charset 为 gbk/gb18030 则沿用，否则为 utf-8。"
+    },
+    "baseUrl": {
+      "$ref": "#/$defs/httpUrl",
+      "description": "站点根地址，用于解析搜索阶段返回的相对链接。"
+    },
+    "searchUrl": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 2048,
+      "pattern": "^https?://[^\\s]+$",
+      "description": "搜索地址模板，通常包含 {{keyword}}。关键字按 queryCharset 编码后替换。"
+    },
+    "headers": {
+      "type": "object",
+      "maxProperties": 20,
+      "description": "附加请求头。键名必须是合法 HTTP token；值不得包含 CR/LF。Host、Content-Length、Connection、Transfer-Encoding 等由运行时拒绝。",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 2048,
+        "pattern": "^[^\\r\\n]*$"
+      }
+    },
+    "request": {
+      "$ref": "#/$defs/request"
+    },
+    "rules": {
+      "$ref": "#/$defs/rules"
+    }
+  },
+  "$defs": {
+    "httpUrl": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 2048,
+      "pattern": "^https?://[^\\s]+$"
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "单书源网络策略；缺省值由运行时补齐。",
+      "properties": {
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 60,
+          "default": 15
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "default": 1,
+          "description": "仅对超时、连接错误、5xx 等瞬态错误重试；不重试 4xx 或解析失败。"
+        },
+        "minIntervalMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 1000,
+          "description": "同一书源两次请求之间的最小间隔（含搜索、详情、目录、正文、测试）。"
+        },
+        "userAgent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\r\\n]+$",
+          "description": "可选。若 headers 中也提供 User-Agent，则以 headers 为准。"
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["search", "detail", "toc", "content"],
+      "properties": {
+        "search": {
+          "$ref": "#/$defs/searchRules"
+        },
+        "detail": {
+          "$ref": "#/$defs/detailRules"
+        },
+        "toc": {
+          "$ref": "#/$defs/tocRules"
+        },
+        "content": {
+          "$ref": "#/$defs/contentRules"
+        }
+      }
+    },
+    "searchRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["list", "name", "author", "detailUrl"],
+      "properties": {
+        "list": {
+          "$ref": "#/$defs/extractor",
+          "description": "在搜索响应根上取列表项；每项作为后续字段的作用域。"
+        },
+        "name": {
+          "$ref": "#/$defs/field"
+        },
+        "author": {
+          "$ref": "#/$defs/field",
+          "description": "作者。站点缺失该字段时允许提取为空，UI 显示“未知作者”。"
+        },
+        "detailUrl": {
+          "$ref": "#/$defs/urlField",
+          "description": "详情页链接；相对地址按 baseUrl 解析。"
+        },
+        "latestChapter": {
+          "$ref": "#/$defs/field",
+          "description": "可选。搜索结果展示的“最新章节”；缺失或为空时 UI 显示“—”。"
+        }
+      }
+    },
+    "detailRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "author", "intro", "coverUrl", "tocUrl"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/field"
+        },
+        "author": {
+          "$ref": "#/$defs/field"
+        },
+        "intro": {
+          "$ref": "#/$defs/field"
+        },
+        "coverUrl": {
+          "$ref": "#/$defs/urlField"
+        },
+        "tocUrl": {
+          "$ref": "#/$defs/urlField",
+          "description": "目录页链接。目录与详情同页时可写 {{bookUrl}}；相对地址按详情页最终 URL 解析。"
+        }
+      }
+    },
+    "tocRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["list", "name", "url"],
+      "properties": {
+        "list": {
+          "$ref": "#/$defs/extractor",
+          "description": "在目录页根上取章节列表项。v1 不自动翻页，一个书源的目录必须在单页内完整返回。"
+        },
+        "name": {
+          "$ref": "#/$defs/field"
+        },
+        "url": {
+          "$ref": "#/$defs/urlField",
+          "description": "章节页链接；相对地址按目录页最终 URL 解析。"
+        }
+      }
+    },
+    "contentRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clean", "text"],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/urlField",
+          "description": "可选，默认 {{chapterUrl}}。仅当正文位于独立页面时覆盖；可用变量：{{bookUrl}}、{{chapterUrl}}。"
+        },
+        "clean": {
+          "type": "array",
+          "maxItems": 30,
+          "description": "清理规则。css/xpath 步骤在提取正文前删除 DOM 节点；regex 步骤在提取正文后对纯文本执行删除（替换为空串）。三类步骤均按数组顺序在各自阶段执行。",
+          "items": {
+            "$ref": "#/$defs/cleanRule"
+          }
+        },
+        "text": {
+          "$ref": "#/$defs/field",
+          "description": "在清理后的正文页上提取正文文本；支持提取器管道。"
+        }
+      }
+    },
+    "extractor": {
+      "description": "单个提取器：字符串简写（必须带 css:/regex:/jsonpath:/xpath: 前缀）或对象形式。对象形式可指定 attr/group/flags。",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/extractorString"
+        },
+        {
+          "$ref": "#/$defs/extractorObject"
+        }
+      ]
+    },
+    "extractorString": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(css|regex|jsonpath|xpath):[\\s\\S]+$"
+    },
+    "extractorObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "expr"],
+      "properties": {
+        "engine": {
+          "enum": ["css", "regex", "jsonpath", "xpath"]
+        },
+        "expr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "attr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_:][-A-Za-z0-9_:.]*$",
+          "description": "仅 css：取属性值而非文本（如 href、src）。"
+        },
+        "group": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9,
+          "description": "仅 regex：捕获组编号，默认 0（整个匹配）。"
+        },
+        "flags": {
+          "type": "string",
+          "pattern": "^[imsx]*$",
+          "description": "仅 regex：i/m/s/x 标志，不可重复；其他引擎不得提供。"
+        }
+      }
+    },
+    "field": {
+      "description": "非 URL 字段：单个提取器或按顺序执行的提取器管道（1-6 个）。列表上下文中返回全部匹配；字段上下文中取第一个非空结果。",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/extractor"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/extractor"
+          }
+        }
+      ]
+    },
+    "urlField": {
+      "description": "URL 字段：提取器、提取器管道，或不带引擎前缀的 URL / 模板字符串。可用变量随字段变化：searchUrl 用 {{keyword}}；detail.tocUrl 用 {{bookUrl}}；toc.url 用 {{bookUrl}}；content.url 用 {{bookUrl}}、{{chapterUrl}}。变量替换后统一解析并只允许 http/https。",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/extractorObject"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/extractor"
+          }
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[^\\s]+$"
+        }
+      ]
+    },
+    "cleanRule": {
+      "description": "清理步骤。css/xpath 删除 DOM 节点；regex 在最终正文纯文本上删除匹配。jsonpath 不适用于清理。",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(css|regex|xpath):[\\s\\S]+$"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["engine", "expr"],
+          "properties": {
+            "engine": {
+              "enum": ["css", "regex", "xpath"]
+            },
+            "expr": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "flags": {
+              "type": "string",
+              "pattern": "^[imsx]*$",
+              "description": "仅 regex 可用。"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

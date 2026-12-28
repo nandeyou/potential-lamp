@@ -1,0 +1,241 @@
+NovelReader — 临时校验目录文件清单（已按用户确认删除）
+========================================================================
+清单生成时间：2026-12-28（本机时区）
+删除执行时间：2026-12-28 20:27（本机时区，经用户明确确认后执行）
+待删除目录：D:/workb/2026-12-28-19-27-04/.tmp_validate
+文件总数：215 个文件（另有 44 个子目录，共 259 个条目）
+占用空间：2423021 字节（约 2.31 MiB）
+用途总述：为校验书源 JSON Schema 与示例书源，用 pip 安装到临时目录的 jsonschema 4.26.0 及其依赖；不是项目源码，不是设计交付物。
+重要说明：最终交付物《NovelReader 设计方案》及其 Schema/示例均不在本目录内，不在拟删除之列。
+当前状态：215 个文件已全部删除，.tmp_validate 及其子目录已移除；本清单保留为删除记录，清单内所列路径现已不存在。
+
+按顶层包统计：
+   75  jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）  [jsonschema]
+   36  attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）  [attr]
+   28  jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）  [jsonschema_specifications]
+   28  referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）  [referencing]
+   14  attrs 26.1.0 库文件（jsonschema 的依赖）  [attrs]
+    7  jsonschema 4.26.0 安装元数据/许可证/入口声明  [jsonschema-4.26.0.dist-info]
+    6  rpds-py 2026.12.2 安装元数据/许可证/SBOM  [rpds_py-2026.12.2.dist-info]
+    5  attrs 26.1.0 安装元数据/许可证  [attrs-26.1.0.dist-info]
+    5  jsonschema-specifications 2025.9.1 安装元数据/许可证  [jsonschema_specifications-2025.9.1.dist-info]
+    5  referencing 0.37.0 安装元数据/许可证  [referencing-0.37.0.dist-info]
+    5  rpds-py 2026.12.2 库文件（referencing 的依赖，持久化数据结构）  [rpds]
+    1  pip 生成的命令行包装器  [bin]
+
+完整路径与用途（序号 | 完整路径 | 用途）：
+001 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__init__.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；包初始化模块
+002 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__init__.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+003 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/__init__.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+004 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/_cmp.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+005 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/_compat.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+006 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/_config.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+007 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/_funcs.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+008 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/_make.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+009 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/_next_gen.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+010 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/_version_info.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+011 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/converters.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+012 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/exceptions.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+013 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/filters.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+014 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/setters.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+015 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/__pycache__/validators.cpython-313.pyc | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+016 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_cmp.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+017 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_cmp.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+018 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_compat.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+019 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_config.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+020 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_funcs.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+021 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_make.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+022 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_next_gen.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+023 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_typing_compat.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+024 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_version_info.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+025 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/_version_info.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+026 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/converters.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+027 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/converters.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+028 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/exceptions.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+029 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/exceptions.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+030 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/filters.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+031 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/filters.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+032 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/py.typed | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；PEP 561 类型标记
+033 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/setters.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+034 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/setters.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+035 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/validators.py | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；Python 源码模块
+036 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attr/validators.pyi | attrs 26.1.0 的兼容命名空间（jsonschema 的依赖）；类型存根（.pyi）
+037 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs-26.1.0.dist-info/INSTALLER | attrs 26.1.0 安装元数据/许可证；INSTALLER 安装器标记（pip）
+038 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs-26.1.0.dist-info/licenses/LICENSE | attrs 26.1.0 安装元数据/许可证；许可证文本
+039 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs-26.1.0.dist-info/METADATA | attrs 26.1.0 安装元数据/许可证；METADATA 包信息
+040 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs-26.1.0.dist-info/RECORD | attrs 26.1.0 安装元数据/许可证；RECORD 安装文件哈希清单
+041 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs-26.1.0.dist-info/WHEEL | attrs 26.1.0 安装元数据/许可证；WHEEL 构建标签
+042 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__init__.py | attrs 26.1.0 库文件（jsonschema 的依赖）；包初始化模块
+043 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__init__.pyi | attrs 26.1.0 库文件（jsonschema 的依赖）；类型存根（.pyi）
+044 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__pycache__/__init__.cpython-313.pyc | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+045 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__pycache__/converters.cpython-313.pyc | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+046 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__pycache__/exceptions.cpython-313.pyc | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+047 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__pycache__/filters.cpython-313.pyc | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+048 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__pycache__/setters.cpython-313.pyc | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+049 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/__pycache__/validators.cpython-313.pyc | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+050 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/converters.py | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 源码模块
+051 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/exceptions.py | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 源码模块
+052 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/filters.py | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 源码模块
+053 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/py.typed | attrs 26.1.0 库文件（jsonschema 的依赖）；PEP 561 类型标记
+054 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/setters.py | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 源码模块
+055 | D:/workb/2026-12-28-19-27-04/.tmp_validate/attrs/validators.py | attrs 26.1.0 库文件（jsonschema 的依赖）；Python 源码模块
+056 | D:/workb/2026-12-28-19-27-04/.tmp_validate/bin/jsonschema.exe | jsonschema 命令行入口包装器（本次校验未使用，随依赖一并安装）
+057 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema-4.26.0.dist-info/entry_points.txt | jsonschema 4.26.0 安装元数据/许可证/入口声明；entry_points 命令行入口声明
+058 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema-4.26.0.dist-info/INSTALLER | jsonschema 4.26.0 安装元数据/许可证/入口声明；INSTALLER 安装器标记（pip）
+059 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema-4.26.0.dist-info/licenses/COPYING | jsonschema 4.26.0 安装元数据/许可证/入口声明；许可证文本
+060 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema-4.26.0.dist-info/METADATA | jsonschema 4.26.0 安装元数据/许可证/入口声明；METADATA 包信息
+061 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema-4.26.0.dist-info/RECORD | jsonschema 4.26.0 安装元数据/许可证/入口声明；RECORD 安装文件哈希清单
+062 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema-4.26.0.dist-info/REQUESTED | jsonschema 4.26.0 安装元数据/许可证/入口声明；REQUESTED 显式安装请求标记
+063 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema-4.26.0.dist-info/WHEEL | jsonschema 4.26.0 安装元数据/许可证/入口声明；WHEEL 构建标签
+064 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__init__.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；包初始化模块
+065 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__main__.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；python -m 入口模块
+066 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/__init__.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+067 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/__main__.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+068 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/_format.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+069 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/_keywords.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+070 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/_legacy_keywords.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+071 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/_types.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+072 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/_typing.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+073 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/_utils.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+074 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/cli.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+075 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/exceptions.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+076 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/protocols.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+077 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/__pycache__/validators.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+078 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/_format.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+079 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/_keywords.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+080 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/_legacy_keywords.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+081 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/_types.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+082 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/_typing.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+083 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/_utils.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+084 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__init__.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；包初始化模块
+085 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/__init__.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+086 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/const_vs_enum.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+087 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/contains.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+088 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/import_benchmark.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+089 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/issue232.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+090 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/json_schema_test_suite.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+091 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/nested_schemas.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+092 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/subcomponents.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+093 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/unused_registry.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+094 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/useless_applicator_schemas.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+095 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/useless_keywords.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+096 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/__pycache__/validator_creation.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+097 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/const_vs_enum.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+098 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/contains.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+099 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/import_benchmark.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+100 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/issue232.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+101 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/issue232/issue.json | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；bug 报告模板
+102 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/json_schema_test_suite.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+103 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/nested_schemas.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+104 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/subcomponents.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+105 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/unused_registry.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+106 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/useless_applicator_schemas.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+107 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/useless_keywords.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+108 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/benchmarks/validator_creation.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+109 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/cli.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+110 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/exceptions.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+111 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/protocols.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+112 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__init__.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；包初始化模块
+113 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/__init__.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+114 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/_suite.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+115 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/fuzz_validate.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+116 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_cli.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+117 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_deprecations.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+118 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_exceptions.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+119 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_format.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+120 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_jsonschema_test_suite.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+121 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_types.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+122 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_utils.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+123 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/__pycache__/test_validators.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+124 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/_suite.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+125 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/fuzz_validate.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+126 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_cli.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+127 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_deprecations.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+128 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_exceptions.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+129 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_format.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+130 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_jsonschema_test_suite.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+131 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_types.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+132 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_utils.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+133 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/test_validators.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+134 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/typing/__init__.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；包初始化模块
+135 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/typing/__pycache__/__init__.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+136 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/typing/__pycache__/test_all_concrete_validators_match_protocol.cpython-313.pyc | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 字节码缓存（运行/安装时生成）
+137 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/tests/typing/test_all_concrete_validators_match_protocol.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；库自带测试模块
+138 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema/validators.py | jsonschema 4.26.0 库文件（本次用于校验书源 JSON Schema 与示例书源）；Python 源码模块
+139 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications-2025.9.1.dist-info/INSTALLER | jsonschema-specifications 2025.9.1 安装元数据/许可证；INSTALLER 安装器标记（pip）
+140 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING | jsonschema-specifications 2025.9.1 安装元数据/许可证；许可证文本
+141 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications-2025.9.1.dist-info/METADATA | jsonschema-specifications 2025.9.1 安装元数据/许可证；METADATA 包信息
+142 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications-2025.9.1.dist-info/RECORD | jsonschema-specifications 2025.9.1 安装元数据/许可证；RECORD 安装文件哈希清单
+143 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications-2025.9.1.dist-info/WHEEL | jsonschema-specifications 2025.9.1 安装元数据/许可证；WHEEL 构建标签
+144 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/__init__.py | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；包初始化模块
+145 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/__pycache__/__init__.cpython-313.pyc | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+146 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/__pycache__/_core.cpython-313.pyc | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+147 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/_core.py | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Python 源码模块
+148 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft201909/metaschema.json | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 元模式定义 JSON
+149 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft201909/vocabularies/applicator | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+150 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft201909/vocabularies/content | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+151 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft201909/vocabularies/core | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+152 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft201909/vocabularies/format | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+153 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft201909/vocabularies/meta-data | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+154 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft201909/vocabularies/validation | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+155 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/metaschema.json | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 元模式定义 JSON
+156 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/applicator | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+157 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/content | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+158 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/core | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+159 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/format-annotation | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+160 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/format-assertion | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+161 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/meta-data | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+162 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/unevaluated | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+163 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft202012/vocabularies/validation | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 词汇表元模式 JSON
+164 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft3/metaschema.json | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 元模式定义 JSON
+165 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft4/metaschema.json | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 元模式定义 JSON
+166 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft6/metaschema.json | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 元模式定义 JSON
+167 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/schemas/draft7/metaschema.json | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Draft 元模式定义 JSON
+168 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/tests/__init__.py | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；包初始化模块
+169 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/tests/__pycache__/__init__.cpython-313.pyc | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+170 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/tests/__pycache__/test_jsonschema_specifications.cpython-313.pyc | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；Python 字节码缓存（运行/安装时生成）
+171 | D:/workb/2026-12-28-19-27-04/.tmp_validate/jsonschema_specifications/tests/test_jsonschema_specifications.py | jsonschema-specifications 2025.9.1 库文件与内置元模式数据（jsonschema 的依赖）；库自带测试模块
+172 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing-0.37.0.dist-info/INSTALLER | referencing 0.37.0 安装元数据/许可证；INSTALLER 安装器标记（pip）
+173 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing-0.37.0.dist-info/licenses/COPYING | referencing 0.37.0 安装元数据/许可证；许可证文本
+174 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing-0.37.0.dist-info/METADATA | referencing 0.37.0 安装元数据/许可证；METADATA 包信息
+175 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing-0.37.0.dist-info/RECORD | referencing 0.37.0 安装元数据/许可证；RECORD 安装文件哈希清单
+176 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing-0.37.0.dist-info/WHEEL | referencing 0.37.0 安装元数据/许可证；WHEEL 构建标签
+177 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__init__.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；包初始化模块
+178 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__pycache__/__init__.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+179 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__pycache__/_attrs.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+180 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__pycache__/_core.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+181 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__pycache__/exceptions.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+182 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__pycache__/jsonschema.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+183 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__pycache__/retrieval.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+184 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/__pycache__/typing.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+185 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/_attrs.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 源码模块
+186 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/_attrs.pyi | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；类型存根（.pyi）
+187 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/_core.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 源码模块
+188 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/exceptions.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 源码模块
+189 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/jsonschema.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 源码模块
+190 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/py.typed | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；PEP 561 类型标记
+191 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/retrieval.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 源码模块
+192 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/__init__.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；包初始化模块
+193 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/__pycache__/__init__.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+194 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/__pycache__/test_core.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+195 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/__pycache__/test_exceptions.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+196 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/__pycache__/test_jsonschema.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+197 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/__pycache__/test_referencing_suite.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+198 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/__pycache__/test_retrieval.cpython-313.pyc | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 字节码缓存（运行/安装时生成）
+199 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/test_core.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；库自带测试模块
+200 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/test_exceptions.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；库自带测试模块
+201 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/test_jsonschema.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；库自带测试模块
+202 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/test_referencing_suite.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；库自带测试模块
+203 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/tests/test_retrieval.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；库自带测试模块
+204 | D:/workb/2026-12-28-19-27-04/.tmp_validate/referencing/typing.py | referencing 0.37.0 库文件（jsonschema 的依赖，解析 $ref）；Python 源码模块
+205 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds/__init__.py | rpds-py 2026.12.2 库文件（referencing 的依赖，持久化数据结构）；包初始化模块
+206 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds/__init__.pyi | rpds-py 2026.12.2 库文件（referencing 的依赖，持久化数据结构）；类型存根（.pyi）
+207 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds/__pycache__/__init__.cpython-313.pyc | rpds-py 2026.12.2 库文件（referencing 的依赖，持久化数据结构）；Python 字节码缓存（运行/安装时生成）
+208 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds/py.typed | rpds-py 2026.12.2 库文件（referencing 的依赖，持久化数据结构）；PEP 561 类型标记
+209 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds/rpds.cp313-win_amd64.pyd | rpds-py 2026.12.2 库文件（referencing 的依赖，持久化数据结构）；Windows 编译扩展（cp313-win_amd64）
+210 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds_py-2026.12.2.dist-info/INSTALLER | rpds-py 2026.12.2 安装元数据/许可证/SBOM；INSTALLER 安装器标记（pip）
+211 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds_py-2026.12.2.dist-info/licenses/LICENSE | rpds-py 2026.12.2 安装元数据/许可证/SBOM；许可证文本
+212 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds_py-2026.12.2.dist-info/METADATA | rpds-py 2026.12.2 安装元数据/许可证/SBOM；METADATA 包信息
+213 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds_py-2026.12.2.dist-info/RECORD | rpds-py 2026.12.2 安装元数据/许可证/SBOM；RECORD 安装文件哈希清单
+214 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds_py-2026.12.2.dist-info/sboms/rpds-py.cyclonedx.json | rpds-py 2026.12.2 安装元数据/许可证/SBOM；CycloneDX SBOM 依赖清单
+215 | D:/workb/2026-12-28-19-27-04/.tmp_validate/rpds_py-2026.12.2.dist-info/WHEEL | rpds-py 2026.12.2 安装元数据/许可证/SBOM；WHEEL 构建标签

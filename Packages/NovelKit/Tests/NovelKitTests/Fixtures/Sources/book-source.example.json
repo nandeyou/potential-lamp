@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "example-public",
+  "name": "示例公开书源（占位，仅演示格式）",
+  "enabled": true,
+  "charset": "utf-8",
+  "queryCharset": "utf-8",
+  "baseUrl": "https://books.example.com",
+  "searchUrl": "https://books.example.com/api/search?q={{keyword}}",
+  "headers": {
+    "Accept": "application/json, text/html;q=0.9, */*;q=0.5"
+  },
+  "request": {
+    "timeoutSeconds": 15,
+    "retries": 1,
+    "minIntervalMs": 800,
+    "userAgent": "NovelReader/1.0 (personal reader)"
+  },
+  "rules": {
+    "search": {
+      "list": "jsonpath:$.data.items[*]",
+      "name": "jsonpath:$.title",
+      "author": "jsonpath:$.author",
+      "detailUrl": "jsonpath:$.url",
+      "latestChapter": "jsonpath:$.latestChapter"
+    },
+    "detail": {
+      "name": "css:h1.book-title",
+      "author": "css:.book-meta .author",
+      "intro": "css:.book-intro",
+      "coverUrl": {
+        "engine": "css",
+        "expr": "img.book-cover",
+        "attr": "src"
+      },
+      "tocUrl": "{{bookUrl}}"
+    },
+    "toc": {
+      "list": "css:#toc li.chapter",
+      "name": "css:a",
+      "url": {
+        "engine": "css",
+        "expr": "a",
+        "attr": "href"
+      }
+    },
+    "content": {
+      "url": "{{chapterUrl}}",
+      "clean": [
+        "css:aside.ad, div.ad, script, style",
+        {
+          "engine": "regex",
+          "expr": "请收藏本站[^\\n]*",
+          "flags": "i"
+        }
+      ],
+      "text": "css:#chapter-content"
+    }
+  }
+}

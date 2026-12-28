@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 第一道门槛：纯逻辑包 NovelKit 的全部单元测试（macOS runner）。
+  # 批次 5 之后会在此文件追加 ios-build 等 job。
+  package-tests:
+    name: NovelKit · swift test (macOS)
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain info
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun swift --version
+
+      - name: Cache SwiftPM build
+        uses: actions/cache@v4
+        with:
+          path: |
+            Packages/NovelKit/.build
+          key: spm-${{ runner.os }}-${{ hashFiles('Packages/NovelKit/Package.swift', 'Packages/NovelKit/Package.resolved') }}
+          restore-keys: |
+            spm-${{ runner.os }}-
+
+      - name: Resolve dependencies
+        working-directory: Packages/NovelKit
+        run: swift package resolve
+
+      - name: Run unit tests
+        working-directory: Packages/NovelKit
+        run: swift test
+
+      - name: Upload resolved manifest (for lock-in)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Package.resolved
+          path: Packages/NovelKit/Package.resolved
+          if-no-files-found: ignore
