@@ -16,7 +16,8 @@ jobs:
   # 批次 5 之后会在此文件追加 ios-build 等 job。
   package-tests:
     name: NovelKit · swift test (macOS)
-    runs-on: macos-15
+    # 2026-12-28 首次运行用 macos-15（arm64）排队 15 分钟未分到 runner 被取消，改用 intel 标签
+    runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
       - name: Checkout
