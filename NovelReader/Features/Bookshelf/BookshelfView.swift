@@ -113,7 +113,7 @@ struct BookshelfView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("使用小贴士")
                                     .font(.footnote.weight(.semibold))
-                                Text("· 点卡片继续阅读：自动回到上次保存的章节与段落。\n· 长按或左滑卡片可删除书（二次确认，会同时清理缓存、进度与历史）。\n· 书源被删除后，已缓存章节仍可离线阅读。")
+                                Text("· 点卡片继续阅读：自动回到上次保存的章节与段落。\n· 右滑卡片（或长按）选“听书”：从上次位置用系统语音继续朗读。\n· 长按或左滑卡片可删除书（二次确认，会同时清理缓存、进度与历史）。\n· 书源被删除后，已缓存章节仍可离线阅读。")
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -129,11 +129,19 @@ struct BookshelfView: View {
                             NavigationLink {
                                 ReaderView(bookID: entry.book.id)
                             } label: {
-                                BookCardView(entry: entry)
+                                BookCardView(entry: entry, isListeningActive: isListeningActive(entry.book))
                             }
                             .listRowInsets(EdgeInsets(top: 6, leading: AppTheme.pagePadding, bottom: 6, trailing: AppTheme.pagePadding))
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
+                            .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                                Button {
+                                    startListening(entry.book)
+                                } label: {
+                                    Label("听书", systemImage: "headphones")
+                                }
+                                .tint(.purple)
+                            }
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) {
                                     model.requestDelete(entry.book)
@@ -142,6 +150,11 @@ struct BookshelfView: View {
                                 }
                             }
                             .contextMenu {
+                                Button {
+                                    startListening(entry.book)
+                                } label: {
+                                    Label("继续听书（系统语音）", systemImage: "headphones")
+                                }
                                 Button(role: .destructive) {
                                     model.requestDelete(entry.book)
                                 } label: {
@@ -202,12 +215,26 @@ struct BookshelfView: View {
             }
         }
     }
+
+    /// 这本书是否是当前听书会话的播放对象（用于卡片上的“正在听”徽标）。
+    private func isListeningActive(_ book: Book) -> Bool {
+        environment.tts.book?.id == book.id && environment.tts.hasActiveSession && environment.tts.isActivelySpeaking
+    }
+
+    /// 续听：从统一位置（阅读 / 听书共用的 locator）所在段开头开始系统语音朗读。
+    /// 播放启动后根视图会显示迷你播放器，点它打开完整播放页。
+    private func startListening(_ book: Book) {
+        Task {
+            await environment.tts.listenFromSavedPosition(bookID: book.id)
+        }
+    }
 }
 
 /// 书架卡片：封面（本地缓存，失败用占位图）、标题、作者、来源、最近阅读时间、阅读进度、听书徽标与“仅可读缓存”。
 struct BookCardView: View {
 
     let entry: BookshelfBookModel
+    var isListeningActive: Bool = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -274,6 +301,9 @@ struct BookCardView: View {
     @ViewBuilder
     private var badges: some View {
         HStack(spacing: 6) {
+            if isListeningActive {
+                badge(text: "正在听", color: .orange, systemImage: "speaker.wave.2.fill")
+            }
             if entry.sourceMissing {
                 badge(text: "书源已删除 · 仅可读缓存", color: .orange)
             }

@@ -1,19 +1,38 @@
 import SwiftUI
 import Foundation
+import NovelKit
 
-/// 设置页（M3：阅读设置、最近阅读、缓存管理与服务状态；M4 起增加听书设置）。
+/// 设置页（M3：阅读设置、最近阅读、缓存管理与服务状态；M4：听书状态、音色与调试开关）。
 struct SettingsView: View {
 
     @EnvironmentObject private var environment: AppEnvironment
     @EnvironmentObject private var readerSettings: ReaderSettingsStore
     @State private var showReaderSettings = false
+    @State private var simulateNoVoice = UserDefaults.standard.bool(forKey: VoiceCatalog.simulateNoVoiceKey)
 
     var body: some View {
         NavigationStack {
             List {
                 Section("关于") {
                     LabeledContent("版本", value: Self.versionText)
-                    LabeledContent("当前阶段", value: "M3 · 书架、阅读器、缓存与历史")
+                    LabeledContent("当前阶段", value: "M4 · 系统 TTS 听书（后台 / 锁屏 / 定时）")
+                }
+
+                Section("听书") {
+                    LabeledContent("听书服务", value: environment.ttsStatusText)
+                    LabeledContent("播放状态", value: environment.tts.statusText)
+                    LabeledContent("语速", value: SpeechRateMapper.multiplierText(environment.tts.rate))
+                    LabeledContent("音色", value: environment.tts.voiceName.isEmpty ? "系统默认中文音色" : environment.tts.voiceName)
+                    Text("听书只使用系统语音（AVSpeechSynthesizer），不联网、不调用任何在线 TTS。播放、语速、音色、自动下一章与定时停止可在播放页调整；锁屏与控制中心可控制播放与切换章节。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    #if DEBUG
+                    Toggle("模拟无中文音色（调试，验证失败提示）", isOn: $simulateNoVoice)
+                        .onChange(of: simulateNoVoice) { newValue in
+                            UserDefaults.standard.set(newValue, forKey: VoiceCatalog.simulateNoVoiceKey)
+                            environment.tts.refreshVoiceOptions()
+                        }
+                    #endif
                 }
 
                 Section("阅读与缓存") {
