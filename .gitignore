@@ -6,6 +6,10 @@ DerivedData/
 build/
 *.xcresult/
 
+# XcodeGen 生成物与本地签名配置（project.yml / Local.example.xcconfig 入库）
+NovelReader.xcodeproj/
+Configs/Local.xcconfig
+
 # Swift Package Manager
 .build/
 .swiftpm/

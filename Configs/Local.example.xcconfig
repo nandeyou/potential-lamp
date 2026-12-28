@@ -1,0 +1,8 @@
+// 复制本文件为同目录的 Local.xcconfig（已被 .gitignore 忽略，不要提交），按需填写后生效。
+// 不创建 Local.xcconfig 也能构建模拟器包（不签名），只是不能装到真机。
+
+// Apple ID 对应的 Team ID（免费个人 Team 也有，10 位字符；Xcode → Settings → Accounts 可查）
+NOVELREADER_DEVELOPMENT_TEAM =
+
+// 真机安装用的 Bundle ID（必须全局唯一；免费个人 Team 建议用 com.<你的名字>.novelreader 这类前缀）
+NOVELREADER_BUNDLE_ID = com.nandeyou.novelreader

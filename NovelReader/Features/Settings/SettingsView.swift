@@ -1,0 +1,58 @@
+import SwiftUI
+
+/// 设置页（M1 为静态说明 + 本地数据状态；M3 起增加阅读设置、M4 起增加听书设置与缓存管理入口）。
+struct SettingsView: View {
+
+    @EnvironmentObject private var environment: AppEnvironment
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("关于") {
+                    LabeledContent("版本", value: Self.versionText)
+                    LabeledContent("当前阶段", value: "M1 · 本地数据与书源管理")
+                }
+
+                Section("本地数据") {
+                    LabeledContent("数据库", value: environment.storeStatusText)
+                    if let path = environment.databasePath {
+                        Text(path)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+                    Text("书架、进度、缓存与书源只保存在本机 Application Support/NovelReader/，不进 iCloud 备份，不上传任何服务器。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section("合规说明") {
+                    ComplianceNoticeView()
+                }
+            }
+            .navigationTitle("设置")
+        }
+    }
+
+    private static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "0.1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "\(short) (\(build))"
+    }
+}
+
+/// 合规声明正文（设置页与书源页共用同一份文案）。
+struct ComplianceNoticeView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("· 本应用不内置任何书源，也不提供书源下载；书源由你自行导入，仅用于解析你有权访问的公开内容。")
+            Text("· 不绕过付费墙、DRM、登录、验证码或任何反爬机制；遇到访问受限时只提示原因，不做任何绕过尝试。")
+            Text("· 听书只使用系统语音（不联网 TTS）；M1 阶段 App 不发起任何网络请求。")
+            Text("· 日志与错误摘要不记录正文、Cookie 或 Token；数据库与封面目录不进入 iCloud 备份。")
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}

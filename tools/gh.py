@@ -138,6 +138,8 @@ def cmd_ensure_repo(args) -> None:
 
 
 def build_tree_entries() -> list:
+    cfg = load_config()
+    base = "/repos/%s/%s" % (cfg["owner"], cfg["repo"])
     raw = subprocess.run(
         ["git", "-C", str(ROOT), "ls-tree", "-r", "-z", "HEAD"], capture_output=True, check=True
     ).stdout
@@ -160,7 +162,7 @@ def build_tree_entries() -> list:
             else:
                 raise UnicodeDecodeError("utf-8", content, 0, 1, "nul")
         except UnicodeDecodeError:
-            blob = api("POST", "/git/blobs", {"content": base64.b64encode(content).decode("ascii"), "encoding": "base64"})
+            _, blob = api("POST", base + "/git/blobs", {"content": base64.b64encode(content).decode("ascii"), "encoding": "base64"})
             entry["sha"] = blob["sha"]
         entries.append(entry)
     return entries

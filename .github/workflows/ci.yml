@@ -13,7 +13,6 @@ concurrency:
 
 jobs:
   # 第一道门槛：纯逻辑包 NovelKit 的全部单元测试（macOS runner）。
-  # 批次 5 之后会在此文件追加 ios-build 等 job。
   package-tests:
     name: NovelKit · swift test (macOS)
     # 2026-12-28 首次运行用 macos-15（arm64）排队 15 分钟未分到 runner 被取消，改用 intel 标签
@@ -53,3 +52,64 @@ jobs:
           name: Package.resolved
           path: Packages/NovelKit/Package.resolved
           if-no-files-found: ignore
+
+  # 第二道门槛：用 XcodeGen 生成 .xcodeproj，并为 iOS 模拟器编译 App target（不签名）。
+  ios-build:
+    name: NovelReader · iOS Simulator build
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain info
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | tail -5
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project from project.yml
+        run: |
+          xcodegen --version
+          xcodegen generate
+          ls -la NovelReader.xcodeproj
+
+      - name: Cache Xcode DerivedData (SwiftPM deps)
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/DerivedData/SourcePackages
+          key: xcode-spm-${{ runner.os }}-${{ hashFiles('Packages/NovelKit/Package.resolved', 'project.yml') }}
+          restore-keys: |
+            xcode-spm-${{ runner.os }}-
+
+      - name: Build for iOS Simulator (code signing disabled)
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -project NovelReader.xcodeproj \
+            -scheme NovelReader \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build > build/xcodebuild.log 2>&1 \
+            || { echo "==== BUILD FAILED: errors ===="; grep -nE "error:|BUILD FAILED|fatal error" build/xcodebuild.log | head -40; echo "---- tail ----"; tail -30 build/xcodebuild.log; exit 1; }
+          echo "==== BUILD SUCCEEDED ===="
+          grep -E "warning: " build/xcodebuild.log | sort -u | head -20 || true
+          tail -3 build/xcodebuild.log
+
+      - name: Upload build log and generated project
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-${{ github.run_number }}
+          path: |
+            build/xcodebuild.log
+            NovelReader.xcodeproj/project.pbxproj
+          if-no-files-found: ignore
+          retention-days: 14

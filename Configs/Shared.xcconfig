@@ -1,0 +1,20 @@
+// NovelReader 公共构建设置（App target 的 Debug / Release 共用）。
+// 本机覆盖写在 Configs/Local.xcconfig（不入库、可缺省，模板见 Local.example.xcconfig）；
+// 由于 #include? 放在文件末尾，Local.xcconfig 里的同名变量会覆盖这里的默认值。
+
+IPHONEOS_DEPLOYMENT_TARGET = 16.0
+SWIFT_VERSION = 5.0
+TARGETED_DEVICE_FAMILY = 1
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+SWIFT_STRICT_CONCURRENCY = minimal
+CODE_SIGN_STYLE = Automatic
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// 默认值：没有 Local.xcconfig 也能构建（模拟器包不签名）；真机安装时在 Local.xcconfig 填 Team ID
+NOVELREADER_DEVELOPMENT_TEAM =
+NOVELREADER_BUNDLE_ID = com.nandeyou.novelreader
+DEVELOPMENT_TEAM = $(NOVELREADER_DEVELOPMENT_TEAM)
+PRODUCT_BUNDLE_IDENTIFIER = $(NOVELREADER_BUNDLE_ID)
+
+#include? "Local.xcconfig"
